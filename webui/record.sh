@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Record RoboTwin simulation episodes (head + wrist MP4 per episode).
+# Ghi episode mô phỏng RoboTwin (mỗi episode có MP4 camera chính + cổ tay).
 #
-# Usage:
-#   ./record.sh                                  # 1 episode, move_pillbottle_pad (single arm)
-#   ./record.sh --episodes 3                     # 3 episodes
-#   ./record.sh --task stack_blocks_two          # another single-arm task
-#   ./record.sh --task move_pillbottle_pad --config move_pillbottle_pad_panthera   # dual arm
-#   ./record.sh --gpu 0                          # pick GPU
+# Cách dùng:
+#   ./record.sh                                  # 1 lượt, move_pillbottle_pad (một tay)
+#   ./record.sh --episodes 3                     # 3 lượt
+#   ./record.sh --task stack_blocks_two          # tác vụ một tay khác
+#   ./record.sh --task move_pillbottle_pad --config move_pillbottle_pad_panthera   # hai tay
+#   ./record.sh --gpu 0                          # chọn GPU
 #
-# Videos land in <RoboTwin>/data/<task>/<config>/video/ and show up in the
-# gallery (http://<host>:8800/) automatically.
+# Video lưu ở <RoboTwin>/data/<task>/<config>/video/ và tự hiện trong
+# lịch sử tại http://<host>:8800/.
 set -euo pipefail
 
 EPISODES=1
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
     -g|--gpu)      GPU="$2"; shift 2 ;;
     -r|--root)     ROOT="$2"; shift 2 ;;
     -h|--help)     sed -n '2,12p' "$0"; exit 0 ;;
-    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+    *) echo "Tham số không hợp lệ: $1" >&2; exit 2 ;;
   esac
 done
 
@@ -37,7 +37,7 @@ if [[ -z "$CONFIG" ]]; then
 fi
 
 if [[ ! -x "$ENV_DIR/bin/python" ]]; then
-  echo "RoboTwin env not found at $ENV_DIR" >&2
+  echo "Không tìm thấy môi trường RoboTwin tại $ENV_DIR" >&2
   exit 1
 fi
 if [[ ! -f "$REPO_DIR/task_config/$CONFIG.yml" ]]; then
@@ -46,8 +46,8 @@ if [[ ! -f "$REPO_DIR/task_config/$CONFIG.yml" ]]; then
   if [[ "$CONFIG" == "${TASK}_panthera_single" && -f "$REPO_DIR/task_config/${TASK}_panthera.yml" ]]; then
     :
   else
-    echo "Task config not found: $REPO_DIR/task_config/$CONFIG.yml" >&2
-    echo "Available configs:" >&2
+    echo "Không tìm thấy cấu hình tác vụ: $REPO_DIR/task_config/$CONFIG.yml" >&2
+    echo "Các cấu hình có sẵn:" >&2
     ls "$REPO_DIR/task_config" | grep -E '\.yml$' | grep -v '^_' | sed 's/\.yml$//' | sed 's/^/  /' >&2
     exit 1
   fi
@@ -59,7 +59,7 @@ export CUDA_VISIBLE_DEVICES="$GPU"
 export PYTHONWARNINGS="ignore::UserWarning"
 
 cd "$REPO_DIR"
-echo "Recording $EPISODES episode(s): task=$TASK config=$CONFIG gpu=$GPU${ROOT:+ root=$ROOT}"
+echo "Đang ghi $EPISODES lượt: tác vụ=$TASK cấu hình=$CONFIG GPU=$GPU${ROOT:+ root=$ROOT}"
 CMD=(python -u script/collect_data.py "$TASK" "$CONFIG" --episode-num "$EPISODES")
 if [[ -n "$ROOT" ]]; then
   CMD+=(--save-path "$ROOT")

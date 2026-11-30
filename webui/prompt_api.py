@@ -256,12 +256,12 @@ class PromptRunner:
         seed: int | None = None,
     ) -> Job:
         if self.active() is not None:
-            raise RuntimeError("Đang có một lượt chạy khác. Đợi nó xong hoặc huỷ trước.")
+            raise RuntimeError("Đang có một lượt chạy khác. Hãy đợi hoặc dừng lượt đó trước.")
         info = gpu_memory()
         if info is not None and info["free_mib"] < GPU_MIN_FREE_MIB:
             raise GpuUnavailable(
                 f"GPU chỉ còn {info['free_mib']} MiB VRAM trống (cần tối thiểu "
-                f"{GPU_MIN_FREE_MIB} MiB). Process khác đang chiếm GPU "
+                f"{GPU_MIN_FREE_MIB} MiB). Tiến trình khác đang chiếm GPU "
                 f"({info['used_mib']}/{info['total_mib']} MiB). Đợi GPU trống rồi chạy lại."
             )
         try:
@@ -290,7 +290,7 @@ class PromptRunner:
                 .get("config_dual"),
             }
             if config not in allowed:
-                raise ValueError(f"Cấu hình {config} không thuộc task {mapping['task']}")
+                raise ValueError(f"Cấu hình {config} không thuộc tác vụ {mapping['task']}")
             mapping["config"] = config
             mapping["arm_mode"] = "single" if config.endswith("_single") else "dual"
         job_id = time.strftime("%Y%m%d-%H%M%S") + "-" + os.urandom(3).hex()
@@ -380,14 +380,14 @@ class PromptRunner:
             return None
         if job.state not in TERMINAL_STATES:
             job.cancelled = True
-            job.set_state("cancelled", "Đã huỷ bởi người dùng.")
+            job.set_state("cancelled", "Đã dừng theo yêu cầu.")
             self._kill(job)
         return job
 
     def clear(self) -> None:
         """Forget the last job in the UI without touching recordings."""
         if self.active() is not None:
-            raise RuntimeError("Không thể reset khi task đang chạy.")
+            raise RuntimeError("Không thể đặt lại khi tác vụ đang chạy.")
         with self.lock:
             self.last_id = None
 
@@ -413,7 +413,7 @@ class PromptRunner:
             time.sleep(2.0)
         if job.state not in TERMINAL_STATES:
             minutes = job.timeout_s // 60
-            job.error = f"Quá thời gian chờ ({minutes} phút) — task có thể cần nhiều seed hơn."
+            job.error = f"Quá thời gian chờ ({minutes} phút) — tác vụ có thể cần thêm seed."
             job.set_state("failed", job.error)
             self._kill(job)
 
@@ -430,7 +430,7 @@ class PromptRunner:
                 self._interpret(job, line)
             rc = proc.wait()
         except Exception as exc:  # pragma: no cover - defensive
-            job.error = f"Lỗi đọc log: {exc}"
+            job.error = f"Lỗi đọc nhật ký: {exc}"
             rc = -1
         finally:
             log_file.close()
@@ -438,7 +438,7 @@ class PromptRunner:
         self._persist_joints(job)
 
         if job.cancelled:
-            job.set_state("cancelled", "Đã huỷ.")
+            job.set_state("cancelled", "Đã dừng.")
         elif rc != 0:
             job.error = job.error or f"Tiến trình kết thúc với mã {rc}."
             job.set_state("failed", job.error)
@@ -448,7 +448,7 @@ class PromptRunner:
             job.instruction = self._instruction(job)
             if videos:
                 job.error = None
-                job.set_state("done", "Hoàn tất — video đã lưu vào gallery.")
+                job.set_state("done", "Hoàn thành — video đã được lưu vào lịch sử.")
             else:
                 job.error = "Không tìm thấy video mới sau khi chạy."
                 job.set_state("failed", job.error)
@@ -463,7 +463,7 @@ class PromptRunner:
         low = line.lower()
         if "out of memory" in low:
             job.error = (
-                "GPU hết VRAM (CUDA out of memory). Process khác đang chiếm GPU — "
+                "GPU hết VRAM (CUDA out of memory). Tiến trình khác đang chiếm GPU — "
                 "đợi GPU trống rồi chạy lại."
             )
             job.set_state("failed", job.error)
@@ -471,8 +471,8 @@ class PromptRunner:
             return
         if "has no attribute 'left_planner'" in low or "has no attribute 'right_planner'" in low:
             job.error = (
-                "Không khởi tạo được planner CuRobo, nên robot không có left_planner "
-                "(thường do hết VRAM ở lần init đầu). Đợi GPU trống rồi chạy lại."
+                "Không khởi tạo được bộ lập kế hoạch CuRobo, nên robot thiếu left_planner "
+                "(thường do hết VRAM khi khởi tạo). Đợi GPU trống rồi chạy lại."
             )
             job.set_state("failed", job.error)
             self._kill(job)
@@ -494,10 +494,10 @@ class PromptRunner:
                 total = int(job.options.get("episodes", 1))
                 job.set_state(
                     "recording",
-                    f"Đang ghi dữ liệu — episode {episode + 1}/{total} (quay head + wrist camera)…",
+                    f"Đang ghi dữ liệu — lượt {episode + 1}/{total} (camera chính + cổ tay)…",
                 )
         if "start data collection" in low:
-            job.set_state("recording", "Đang ghi dữ liệu (quay head + wrist camera)…")
+            job.set_state("recording", "Đang ghi dữ liệu (camera chính + cổ tay)…")
         elif "simulate data episode" in low:
             seed_match = re.search(r"simulate data episode\s+(\d+).*seed\s*=\s*(\d+)", low)
             if seed_match:
@@ -506,17 +506,17 @@ class PromptRunner:
             if job.state == "recording":
                 return
             if "fail" in low:
-                job.set_state("planning", "Seed chưa đạt — đang thử seed tiếp theo…")
+                job.set_state("planning", "Seed ngẫu nhiên chưa đạt — đang thử seed tiếp theo…")
             elif "success" in low:
                 job.set_state("planning", "Đã lập kế hoạch — chuẩn bị ghi dữ liệu…")
         elif "video is saved" in low:
-            job.set_state("recording", "Đang mã hoá video…")
+            job.set_state("recording", "Đang mã hóa video…")
         elif "task name:" in low:
             if job.state == "starting":
                 job.set_state("planning", "Đang nạp cảnh và lập kế hoạch bằng CuRobo…")
         elif "render well" in low:
             if job.state == "starting":
-                job.set_state("planning", "Renderer OK — đang nạp cảnh…")
+                job.set_state("planning", "Renderer sẵn sàng — đang nạp cảnh…")
 
     def _persist_joints(self, job: Job) -> None:
         """Copy live joint samples next to the recording for replay charts."""

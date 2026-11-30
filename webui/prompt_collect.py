@@ -152,7 +152,7 @@ def main() -> None:
     task, run_args = collect_data.prepare_task_and_args(args.task_name, args.task_config)
     if args.episode_num is not None:
         if args.episode_num < 1:
-            raise ValueError("episode_num must be at least 1")
+            raise ValueError("Số lượt thực hiện phải lớn hơn hoặc bằng 1.")
         run_args["episode_num"] = args.episode_num
     if args.save_path is not None:
         run_args["data_root"] = os.path.abspath(args.save_path)
@@ -161,7 +161,7 @@ def main() -> None:
         )
     if args.start_seed is not None:
         if args.start_seed < 0:
-            raise ValueError("start_seed must be non-negative")
+            raise ValueError("Seed bắt đầu phải là số nguyên không âm.")
         run_args["start_seed"] = int(args.start_seed)
     if args.no_randomization:
         randomization = run_args.get("domain_randomization") or {}

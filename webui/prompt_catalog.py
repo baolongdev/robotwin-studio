@@ -27,7 +27,7 @@ _RAW_KEYWORDS: dict[str, list[str]] = {
     "hanging_mug": ["treo cốc", "treo ly", "móc cốc", "hanging mug", "hang mug"],
     "lift_pot": ["nâng nồi", "nhấc nồi", "bê nồi", "lift pot", "pick up pot"],
     "move_can_pot": ["cho lon vào nồi", "chuyển lon vào nồi", "đặt lon vào nồi", "move can into pot", "move can pot"],
-    "move_pillbottle_pad": ["chai thuốc lên đệm", "gắp chai thuốc", "đặt chai thuốc lên tấm lót", "di chuyển chai thuốc", "chai thuốc", "lọ thuốc", "move pill bottle to pad", "pill bottle", "pillbottle"],
+    "move_pillbottle_pad": ["gắp lọ thuốc đặt lên tấm lót", "đặt lọ thuốc lên tấm lót", "di chuyển lọ thuốc lên tấm lót", "chai thuốc lên đệm", "gắp chai thuốc", "đặt chai thuốc lên tấm lót", "di chuyển chai thuốc", "chai thuốc", "lọ thuốc", "move pill bottle to pad", "pill bottle", "pillbottle"],
     "move_playingcard_away": ["dời quân bài", "gạt quân bài", "đưa quân bài ra chỗ khác", "move playing card away", "move card away"],
     "move_stapler_pad": ["chuyển dập ghim lên đệm", "đặt dập ghim lên tấm lót", "move stapler to pad", "stapler pad"],
     "open_laptop": ["mở laptop", "mở máy tính xách tay", "mở nắp laptop", "open laptop", "open notebook computer"],
@@ -73,67 +73,67 @@ DUAL_HINTS = [
 SINGLE_HINTS = ["mot tay", "1 tay", "single arm", "single-arm", "one arm", "one-handed"]
 
 _SAMPLE_PROMPTS = [
-    "gắp chai thuốc đặt lên tấm lót",
+    "gắp lọ thuốc đặt lên tấm lót",
     "xếp 3 khối chồng lên nhau",
     "mở lò vi sóng",
     "mở laptop",
     "bỏ chai vào thùng rác",
     "bấm công tắc",
     "nhặt hai chai",
-    "chồng 3 bát",
+    "xếp chồng 3 bát",
 ]
 
 _DISPLAY_NAMES = {
-    "adjust_bottle": "Adjust Bottle",
-    "beat_block_hammer": "Beat Block with Hammer",
-    "blocks_ranking_rgb": "Rank Blocks by Color",
-    "blocks_ranking_size": "Rank Blocks by Size",
-    "click_alarmclock": "Press Alarm Clock",
-    "click_bell": "Ring the Bell",
-    "dump_bin_bigbin": "Dump Trash Bin",
-    "grab_roller": "Grab Roller",
-    "handover_block": "Handover Block",
-    "handover_mic": "Handover Microphone",
-    "hanging_mug": "Hang Mug",
-    "lift_pot": "Lift Pot",
-    "move_can_pot": "Move Can into Pot",
-    "move_pillbottle_pad": "Move Pill Bottle to Pad",
-    "move_playingcard_away": "Move Playing Card Away",
-    "move_stapler_pad": "Move Stapler to Pad",
-    "open_laptop": "Open Laptop",
-    "open_microwave": "Open Microwave",
-    "pick_diverse_bottles": "Pick Diverse Bottles",
-    "pick_dual_bottles": "Pick Two Bottles",
-    "place_a2b_left": "Place A to B (Left)",
-    "place_a2b_right": "Place A to B (Right)",
-    "place_bread_basket": "Place Bread in Basket",
-    "place_bread_skillet": "Place Bread in Skillet",
-    "place_burger_fries": "Place Burger and Fries",
-    "place_can_basket": "Place Can in Basket",
-    "place_cans_plasticbox": "Place Cans in Plastic Box",
-    "place_container_plate": "Place Container on Plate",
-    "place_dual_shoes": "Place Pair of Shoes",
-    "place_empty_cup": "Place Empty Cup",
-    "place_fan": "Place Fan",
-    "place_mouse_pad": "Place Mouse on Pad",
-    "place_object_basket": "Place Object in Basket",
-    "place_object_scale": "Place Object on Scale",
-    "place_object_stand": "Place Object on Stand",
-    "place_phone_stand": "Place Phone on Stand",
-    "place_shoe": "Place Shoe",
-    "press_stapler": "Press Stapler",
-    "put_bottles_dustbin": "Put Bottles in Dustbin",
-    "put_object_cabinet": "Put Object in Cabinet",
-    "rotate_qrcode": "Rotate QR Code",
-    "scan_object": "Scan Object",
-    "shake_bottle": "Shake Bottle",
-    "shake_bottle_horizontally": "Shake Bottle Horizontally",
-    "stack_blocks_three": "Stack Three Blocks",
-    "stack_blocks_two": "Stack Two Blocks",
-    "stack_bowls_three": "Stack Three Bowls",
-    "stack_bowls_two": "Stack Two Bowls",
-    "stamp_seal": "Stamp Seal",
-    "turn_switch": "Turn Switch",
+    "adjust_bottle": "Dựng chai thẳng đứng",
+    "beat_block_hammer": "Đập khối bằng búa",
+    "blocks_ranking_rgb": "Sắp xếp khối theo màu",
+    "blocks_ranking_size": "Sắp xếp khối theo kích thước",
+    "click_alarmclock": "Bấm đồng hồ báo thức",
+    "click_bell": "Bấm chuông",
+    "dump_bin_bigbin": "Đổ thùng nhỏ vào thùng lớn",
+    "grab_roller": "Gắp con lăn",
+    "handover_block": "Chuyền khối giữa hai tay",
+    "handover_mic": "Chuyền micro giữa hai tay",
+    "hanging_mug": "Treo cốc",
+    "lift_pot": "Nâng nồi",
+    "move_can_pot": "Cho lon vào nồi",
+    "move_pillbottle_pad": "Gắp lọ thuốc đặt lên tấm lót",
+    "move_playingcard_away": "Dời quân bài ra chỗ khác",
+    "move_stapler_pad": "Chuyển dập ghim lên tấm lót",
+    "open_laptop": "Mở laptop",
+    "open_microwave": "Mở lò vi sóng",
+    "pick_diverse_bottles": "Gắp các chai khác nhau",
+    "pick_dual_bottles": "Gắp hai chai",
+    "place_a2b_left": "Đặt vật A sang trái vật B",
+    "place_a2b_right": "Đặt vật A sang phải vật B",
+    "place_bread_basket": "Đặt bánh mì vào giỏ",
+    "place_bread_skillet": "Đặt bánh mì vào chảo",
+    "place_burger_fries": "Đặt burger và khoai tây chiên",
+    "place_can_basket": "Đặt lon vào giỏ",
+    "place_cans_plasticbox": "Đặt các lon vào hộp nhựa",
+    "place_container_plate": "Đặt hộp lên đĩa",
+    "place_dual_shoes": "Đặt đôi giày",
+    "place_empty_cup": "Đặt cốc rỗng",
+    "place_fan": "Đặt quạt",
+    "place_mouse_pad": "Đặt chuột lên tấm lót",
+    "place_object_basket": "Đặt vật vào giỏ",
+    "place_object_scale": "Đặt vật lên cân",
+    "place_object_stand": "Đặt vật lên giá",
+    "place_phone_stand": "Đặt điện thoại lên giá",
+    "place_shoe": "Đặt một chiếc giày",
+    "press_stapler": "Bấm dập ghim",
+    "put_bottles_dustbin": "Bỏ chai vào thùng rác",
+    "put_object_cabinet": "Cất vật vào tủ",
+    "rotate_qrcode": "Xoay mã QR",
+    "scan_object": "Quét vật",
+    "shake_bottle": "Lắc chai",
+    "shake_bottle_horizontally": "Lắc chai ngang",
+    "stack_blocks_three": "Xếp chồng ba khối",
+    "stack_blocks_two": "Xếp chồng hai khối",
+    "stack_bowls_three": "Xếp chồng ba bát",
+    "stack_bowls_two": "Xếp chồng hai bát",
+    "stamp_seal": "Đóng dấu",
+    "turn_switch": "Gạt công tắc",
 }
 
 
@@ -208,9 +208,9 @@ def resolve(prompt: str, repo: Path, force_arm: str | None = None) -> dict:
     """Resolve a prompt to a task/config. Raises ValueError when ambiguous."""
     prompt = (prompt or "").strip()
     if not prompt:
-        raise ValueError("Prompt rỗng")
+        raise ValueError("Câu lệnh trống")
     if len(prompt) > 500:
-        raise ValueError("Prompt quá dài (tối đa 500 ký tự)")
+        raise ValueError("Câu lệnh quá dài (tối đa 500 ký tự)")
     prompt_norm = normalize(prompt)
     tasks = available_tasks(repo)
     scored = []
@@ -221,14 +221,14 @@ def resolve(prompt: str, repo: Path, force_arm: str | None = None) -> dict:
     scored.sort(key=lambda item: (-item[0], item[1]))
     if not scored or scored[0][0] < 6.0:
         raise ValueError(
-            "Không khớp task nào. Thử: " + "; ".join(_SAMPLE_PROMPTS[:4])
+            "Câu lệnh chưa khớp tác vụ nào. Thử: " + "; ".join(_SAMPLE_PROMPTS[:4])
         )
     best_score, best_task, matched = scored[0]
     info = tasks[best_task]
     arm_mode = _choose_arm(info, force_arm, prompt_norm)
     config = info.get("config_single") if arm_mode == "single" else info.get("config_dual")
     if not config:
-        raise ValueError(f"Task {best_task} không có cấu hình {arm_mode}")
+        raise ValueError(f"Tác vụ {best_task} không có cấu hình {arm_mode}")
 
     alternatives = [
         {"task": task, "score": round(score, 1)} for score, task, _ in scored[1:5] if task != best_task
@@ -282,12 +282,12 @@ def resolve_explicit(task: str, repo: Path, force_arm: str | None = None, prompt
     """Resolve a task chosen explicitly in the UI (prompt may be empty)."""
     tasks = available_tasks(repo)
     if task not in tasks:
-        raise ValueError(f"Task không tồn tại: {task}")
+        raise ValueError(f"Tác vụ không tồn tại: {task}")
     info = tasks[task]
     arm_mode = _choose_arm(info, force_arm, normalize(prompt))
     config = info.get("config_single") if arm_mode == "single" else info.get("config_dual")
     if not config:
-        raise ValueError(f"Task {task} không có cấu hình {arm_mode}")
+        raise ValueError(f"Tác vụ {task} không có cấu hình {arm_mode}")
     return {
         "task": task,
         "config": config,
@@ -304,7 +304,7 @@ def resolve_request(
 ) -> dict:
     """Resolve either an explicit task or a free-text prompt."""
     if repo is None:
-        raise ValueError("Missing repo path")
+        raise ValueError("Thiếu đường dẫn repository")
     if task:
         return resolve_explicit(task, repo, force_arm=force_arm, prompt=(prompt or "").strip())
     return resolve(prompt or "", repo, force_arm=force_arm)

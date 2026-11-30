@@ -9,7 +9,7 @@
   },
   "resolution_cases": [
     {
-      "prompt": "gắp chai thuốc đặt lên tấm lót",
+      "prompt": "gắp lọ thuốc đặt lên tấm lót",
       "expected_task": "move_pillbottle_pad",
       "expected_config": "move_pillbottle_pad_panthera_single",
       "expected_arm": "single"
@@ -60,7 +60,7 @@
   "cases": [
     {
       "id": "move_pillbottle_pad",
-      "prompt": "gắp chai thuốc đặt lên tấm lót",
+      "prompt": "gắp lọ thuốc đặt lên tấm lót",
       "expected_task": "move_pillbottle_pad",
       "expected_config": "move_pillbottle_pad_panthera_single",
       "expected_arm": "single",

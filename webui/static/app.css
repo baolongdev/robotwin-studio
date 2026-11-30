@@ -302,15 +302,15 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 1px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted-fg);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -704,8 +704,8 @@ h1, h2, h3, p { margin: 0; }
 .episodes-more { display: flex; justify-content: center; padding: 10px 0 4px; }
 
 /* Task tab stays compact enough to run without scrolling on desktop. */
-#panel-task { padding: 6px 14px; }
-#panel-task .tab-section + .tab-section { margin-top: 7px; padding-top: 7px; }
+#panel-task { padding: 4px 14px; }
+#panel-task .tab-section + .tab-section { margin-top: 5px; padding-top: 5px; }
 #panel-task .section-head { margin-bottom: 4px; }
 #panel-task .section-head h3 { font-size: 12.5px; }
 #panel-task .textarea { height: 100px; min-height: 100px; }
@@ -713,6 +713,7 @@ h1, h2, h3, p { margin: 0; }
 #panel-task .resolved { margin-top: 6px; min-height: 28px; padding: 4px 8px; }
 #panel-task .suggestions { margin-top: 6px; gap: 2px 4px; }
 #panel-task .suggestion { font-size: 10.5px; padding: 2px 7px; }
+#panel-task .policy-hint { margin-top: 5px; font-size: 10.5px; line-height: 1.35; }
 .tab-panel .advanced summary {
   font-size: 12px; font-weight: 600; letter-spacing: 0;
   text-transform: none; color: var(--foreground);
@@ -893,8 +894,8 @@ h1, h2, h3, p { margin: 0; }
   .app-title-full { display: none; }
   .app-title-short { display: inline; }
   #gpu-chip { padding: 0 6px; }
-  .sidebar-tab { font-size: 11px; gap: 3px; }
-  .sidebar-tab .icon { width: 14px; height: 14px; }
+  .sidebar-tab { font-size: 11px; gap: 2px; }
+  .sidebar-tab .icon { display: none; }
 }
 
 @media (max-width: 560px) {
@@ -1023,7 +1024,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .joint-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .joint-title .muted { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.joint-controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.joint-controls { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .joint-controls .inline-field { font-size: 10.5px; }
 .joint-controls .inline-field input[type="checkbox"] { accent-color: var(--primary); }
 .joint-body {
@@ -1169,7 +1170,7 @@ h1, h2, h3, p { margin: 0; }
 .joint-head { height: auto; min-height: 34px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 4px; }
 .joint-title { flex: 1 1 auto; min-width: 0; }
 .joint-title .muted { flex: 1 1 auto; min-width: 0; max-width: 100%; }
-.joint-controls { flex: 0 1 auto; }
+.joint-controls { flex: 1 0 100%; margin-left: 0; gap: 6px; }
 @media (max-width: 860px) {
   .workspace-body {
     display: flex;
@@ -1180,4 +1181,9 @@ h1, h2, h3, p { margin: 0; }
   }
   .workspace-body > .camera-area { flex: none; height: min(52vh, 400px); min-height: 300px; }
   .workspace-body > .joint-panel { flex: none; height: 340px; min-height: 300px; }
+}
+
+@media (max-width: 380px) {
+  .joint-controls { gap: 4px; }
+  .joint-controls .inline-field span { display: none; }
 }

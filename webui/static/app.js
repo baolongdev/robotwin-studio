@@ -21,11 +21,18 @@ const store = {
 };
 
 const CAMERA_LABEL = {
-  head: 'Head Camera',
-  wrist: 'Wrist Camera',
-  left_wrist: 'Left Wrist',
-  right_wrist: 'Right Wrist',
+  head: 'Camera chính',
+  wrist: 'Camera cổ tay',
+  left_wrist: 'Camera cổ tay trái',
+  right_wrist: 'Camera cổ tay phải',
 };
+const CAMERA_SHORT = {
+  head: 'Chính',
+  wrist: 'Cổ tay',
+  left_wrist: 'Cổ tay trái',
+  right_wrist: 'Cổ tay phải',
+};
+const shortCameraLabel = (cam) => CAMERA_SHORT[cam] || CAMERA_LABEL[cam] || cam;
 const CAMERA_ORDER = ['head', 'wrist', 'left_wrist', 'right_wrist'];
 const RUNNING_STATES = ['starting', 'planning', 'recording'];
 const TERMINAL_STATES = ['done', 'failed', 'cancelled'];
@@ -34,8 +41,8 @@ const JOINT_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#0
 const GRIPPER_COLORS = ['#257de0', '#f47230'];
 const RAD2DEG = 180 / Math.PI;
 const STATE_LABEL = {
-  starting: 'Starting', planning: 'Planning', recording: 'Recording',
-  done: 'Done', failed: 'Failed', cancelled: 'Cancelled', idle: 'Idle',
+  starting: 'Đang khởi động', planning: 'Lập kế hoạch', recording: 'Đang ghi dữ liệu',
+  done: 'Hoàn thành', failed: 'Thất bại', cancelled: 'Đã dừng', idle: 'Đang chờ',
 };
 const LAYOUTS = ['main', 'main-secondary', 'split', 'grid', 'pip'];
 const TABS = ['task', 'config', 'status', 'logs', 'episodes'];
@@ -114,12 +121,12 @@ async function api(path, options = {}) {
     res = await fetch(path, { cache: 'no-store', ...options });
   } catch (e) {
     setConnection(false);
-    throw new ApiError('Không kết nối được tới server.', 0, {});
+    throw new ApiError('Không thể kết nối với máy chủ mô phỏng.', 0, {});
   }
   setConnection(true);
   let data = {};
   try { data = await res.json(); } catch (e) { data = {}; }
-  if (!res.ok) throw new ApiError(data.error || `HTTP ${res.status}`, res.status, data);
+  if (!res.ok) throw new ApiError(data.error || `Lỗi HTTP ${res.status}`, res.status, data);
   return data;
 }
 
@@ -128,8 +135,8 @@ function setConnection(ok) {
   S.connected = ok;
   const chip = $('#connection');
   chip.classList.toggle('offline', !ok);
-  $('#connection-label').textContent = ok ? 'Connected' : 'Disconnected';
-  if (!ok && previous === true) toast('Mất kết nối server — đang thử lại…', 'error', 3000);
+  $('#connection-label').textContent = ok ? 'Đã kết nối' : 'Mất kết nối';
+  if (!ok && previous === true) toast('Mất kết nối máy chủ — đang thử lại…', 'error', 3000);
 }
 
 function toast(message, type = 'info', ms = 4200) {
@@ -154,10 +161,10 @@ function fmtBytes(bytes) {
 function fmtAgo(ts) {
   if (!ts) return '';
   const sec = Math.max(0, Date.now() / 1000 - ts);
-  if (sec < 60) return 'just now';
-  if (sec < 3600) return `${Math.floor(sec / 60)} min ago`;
-  if (sec < 86400) return `${Math.floor(sec / 3600)} h ago`;
-  if (sec < 86400 * 30) return `${Math.floor(sec / 86400)} d ago`;
+  if (sec < 60) return 'vừa xong';
+  if (sec < 3600) return `${Math.floor(sec / 60)} phút trước`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)} giờ trước`;
+  if (sec < 86400 * 30) return `${Math.floor(sec / 86400)} ngày trước`;
   return new Date(ts * 1000).toLocaleDateString();
 }
 
@@ -179,7 +186,7 @@ const displayTask = (task) => {
   const item = S.catalog.find((entry) => entry.task === task);
   return item ? item.display : String(task || '').replaceAll('_', ' ');
 };
-const armLabel = (arm) => (arm === 'single' ? 'Single arm' : arm === 'dual' ? 'Dual arm' : 'Auto arm');
+const armLabel = (arm) => (arm === 'single' ? 'Một tay' : arm === 'dual' ? 'Hai tay' : 'Tự động');
 const isRunning = () => !!(S.job && RUNNING_STATES.includes(S.job.state));
 const isTerminal = (state) => TERMINAL_STATES.includes(state);
 
@@ -262,8 +269,9 @@ async function loadCatalog() {
     renderRobotOptions();
     updateSuggestions();
     if (!S.resolved && !S.resolveError) renderResolved();
+    renderJoint();
   } catch (e) {
-    toast('Không tải được danh sách environment.', 'error');
+    toast('Không tải được danh sách môi trường.', 'error');
   }
 }
 
@@ -273,14 +281,14 @@ function buildEnvList(filter) {
   const items = [];
   const autoSelected = !S.envTask;
   items.push(`<button type="button" class="combo-item ${autoSelected ? 'active' : ''}" data-task="">
-    <span class="combo-name">Auto (theo prompt)</span>
-    <span class="combo-task">auto</span>
+    <span class="combo-name">Tự động theo câu lệnh</span>
+    <span class="combo-task">tự động</span>
   </button>`);
   for (const entry of S.catalog) {
     if (term && !`${entry.display} ${entry.task}`.toLowerCase().includes(term)) continue;
     const tags = [
-      entry.single ? '<span class="arm-tag">S</span>' : '',
-      entry.dual ? '<span class="arm-tag">D</span>' : '',
+      entry.single ? '<span class="arm-tag" title="Một tay">1T</span>' : '',
+      entry.dual ? '<span class="arm-tag" title="Hai tay">2T</span>' : '',
     ].join('');
     items.push(`<button type="button" class="combo-item ${S.envTask === entry.task ? 'active' : ''}" data-task="${esc(entry.task)}">
       <span class="combo-name">${esc(entry.display)}</span>
@@ -288,14 +296,14 @@ function buildEnvList(filter) {
       <span class="arm-tags">${tags}</span>
     </button>`);
   }
-  list.innerHTML = items.length ? items.join('') : '<div class="combo-empty">No environments found.</div>';
+  list.innerHTML = items.length ? items.join('') : '<div class="combo-empty">Không tìm thấy môi trường.</div>';
 }
 
 function setEnvTask(task) {
   S.envTask = task || '';
   const item = selectedCatalogItem(S.envTask);
-  $('#env-value').textContent = item ? item.display : 'Auto (theo prompt)';
-  $('#env-source').textContent = item ? 'pinned' : 'auto prompt';
+  $('#env-value').textContent = item ? item.display : 'Tự động theo câu lệnh';
+  $('#env-source').textContent = item ? 'đã chọn' : 'tự động';
   S.arm = 'auto';
   renderRobotOptions();
   updateSuggestions();
@@ -325,9 +333,9 @@ function renderRobotOptions() {
   if (S.arm === 'single' && !singleOk) S.arm = 'auto';
   if (S.arm === 'dual' && !dualOk) S.arm = 'auto';
   const options = [
-    '<option value="auto">Auto</option>',
-    `<option value="single" ${singleOk ? '' : 'disabled'}>Single arm${singleOk ? '' : ' — unavailable'}</option>`,
-    `<option value="dual" ${dualOk ? '' : 'disabled'}>Dual arm${dualOk ? '' : ' — unavailable'}</option>`,
+    '<option value="auto">Tự động</option>',
+    `<option value="single" ${singleOk ? '' : 'disabled'}>Một tay${singleOk ? '' : ' — không hỗ trợ'}</option>`,
+    `<option value="dual" ${dualOk ? '' : 'disabled'}>Hai tay${dualOk ? '' : ' — không hỗ trợ'}</option>`,
   ];
   const select = $('#robot-select');
   select.innerHTML = options.join('');
@@ -402,7 +410,7 @@ function renderResolved() {
   }
   if (!S.resolved) {
     box.className = 'resolved';
-    box.innerHTML = '<span class="muted">Nhập prompt hoặc chọn environment.</span>';
+    box.innerHTML = '<span class="muted">Nhập câu lệnh hoặc chọn môi trường.</span>';
     return;
   }
   const m = S.resolved;
@@ -456,14 +464,14 @@ function parseSeed() {
 
 function runBlockedReason() {
   if (S.starting) return 'Đang gửi yêu cầu…';
-  if (isRunning()) return 'Đang có task chạy.';
-  if (!S.resolved || S.resolveError) return 'Cần prompt hợp lệ hoặc environment đã chọn.';
+  if (isRunning()) return 'Đang có tác vụ khác chạy.';
+  if (!S.resolved || S.resolveError) return 'Cần câu lệnh hợp lệ hoặc môi trường đã chọn.';
   const episodes = parseEpisodes();
-  if (!Number.isInteger(episodes) || episodes < 1 || episodes > 10) return 'Số episode phải từ 1 đến 10.';
+  if (!Number.isInteger(episodes) || episodes < 1 || episodes > 10) return 'Số lượt thực hiện phải từ 1 đến 10.';
   const seed = parseSeed();
-  if (Number.isNaN(seed)) return 'Seed phải là số nguyên không âm hoặc để trống.';
+  if (Number.isNaN(seed)) return 'Seed ngẫu nhiên phải là số nguyên không âm hoặc để trống.';
   if (S.gpu && S.gpu.ok === false) {
-    return `GPU chỉ còn ${S.gpu.free_mib} MiB trống (cần ${S.gpu.min_free_mib} MiB).`;
+    return `GPU chỉ còn ${S.gpu.free_mib} MiB VRAM trống (cần ${S.gpu.min_free_mib} MiB).`;
   }
   return '';
 }
@@ -472,7 +480,7 @@ function updateRunState() {
   const reason = runBlockedReason();
   const btn = $('#run-btn');
   btn.disabled = !!reason;
-  btn.title = reason || 'Run task (Ctrl+Enter)';
+  btn.title = reason || 'Thực thi tác vụ (Ctrl+Enter)';
   $('#cancel-btn').disabled = !isRunning();
   $('#reset-btn').disabled = isRunning();
   const active = isRunning();
@@ -502,7 +510,7 @@ async function runTask() {
   };
   S.starting = true;
   updateRunState();
-  $('#run-btn').textContent = 'Starting…';
+  $('#run-btn').textContent = 'Đang khởi động…';
   try {
     const data = await api('/api/prompt', {
       method: 'POST',
@@ -511,7 +519,7 @@ async function runTask() {
     });
     const job = data.job;
     adoptJob(job, false);
-    toast(`Task started: ${displayTask(job.task)}`, 'info');
+    toast(`Đã bắt đầu: ${displayTask(job.task)}`, 'info');
     scheduleJobPoll(700);
   } catch (e) {
     if (e.status === 503) refreshGpu();
@@ -523,7 +531,7 @@ async function runTask() {
     toast(e.message, 'error', 6500);
   } finally {
     S.starting = false;
-    $('#run-btn').textContent = 'Run Task';
+    $('#run-btn').textContent = 'Thực thi';
     updateRunState();
   }
 }
@@ -532,7 +540,7 @@ async function cancelTask() {
   if (!S.job || !isRunning()) return;
   try {
     await api(`/api/job/${encodeURIComponent(S.job.id)}/cancel`, { method: 'POST' });
-    toast('Đã yêu cầu huỷ task.', 'info');
+    toast('Đã yêu cầu dừng tác vụ.', 'info');
     scheduleJobPoll(500);
   } catch (e) {
     toast(e.message, 'error');
@@ -567,8 +575,8 @@ async function resetWorkspace() {
   $('#prompt-input').value = '';
   $('#seed-input').value = '';
   $('#episodes-input').value = '1';
-  $('#env-value').textContent = 'Auto (theo prompt)';
-  $('#env-source').textContent = 'auto prompt';
+  $('#env-value').textContent = 'Tự động theo câu lệnh';
+  $('#env-source').textContent = 'tự động';
   exitReplay(false);
   $('#replay-bar').hidden = true;
   renderRobotOptions();
@@ -581,7 +589,7 @@ async function resetWorkspace() {
   loadJointData(true);
   updateRunState();
   document.querySelectorAll('.ep-row.selected').forEach((el) => el.classList.remove('selected'));
-  toast('Workspace đã được đặt lại.', 'info');
+  toast('Đã đặt lại khu làm việc.', 'info');
 }
 
 /* ---------------------------------------------------------------- job sync */
@@ -609,7 +617,7 @@ async function syncJob() {
       if (previousState && RUNNING_STATES.includes(previousState) && isTerminal(job.state)) {
         handleJobEnd(job);
       } else if (!previousState || previousState !== job.state) {
-        if (job.state === 'recording') toast('Simulation is recording.', 'info', 2600);
+        if (job.state === 'recording') toast('Mô phỏng đang ghi dữ liệu.', 'info', 2600);
       }
       S.lastState = job.state;
       scheduleJobPoll(isRunning() ? 1000 : 5000);
@@ -672,7 +680,7 @@ function adoptJob(job, announce = true) {
     markSelectedEpisode();
     S.tileKey = '';
   }
-  if (announce) toast(`Detected run: ${displayTask(job.task)}`, 'info', 2600);
+  if (announce) toast(`Phát hiện phiên chạy: ${displayTask(job.task)}`, 'info', 2600);
   renderJob(job);
 }
 
@@ -682,7 +690,7 @@ function hydrateFormFromJob(job) {
     S.envTask = job.task;
     const item = selectedCatalogItem(job.task);
     $('#env-value').textContent = item ? item.display : displayTask(job.task);
-    $('#env-source').textContent = 'pinned';
+    $('#env-source').textContent = 'đã chọn';
   }
   if (job.arm_mode === 'single' || job.arm_mode === 'dual') S.arm = job.arm_mode;
   $('#seed-input').value = job.seed == null ? '' : String(job.seed);
@@ -699,7 +707,7 @@ function updateFooterStatus(job) {
   const text = $('#footer-status-text');
   box.className = 'footer-status';
   if (!job) {
-    text.textContent = 'Ready';
+    text.textContent = 'Sẵn sàng';
     return;
   }
   const state = job.state;
@@ -710,8 +718,8 @@ function updateFooterStatus(job) {
   const episode = progress.episode;
   const frame = progress.frame ?? (job.live || {}).frame_index;
   const parts = [STATE_LABEL[state] || state];
-  if (episode != null) parts.push(`Ep ${episode + 1}/${job.episodes || 1}`);
-  if (frame != null) parts.push(`frame ${frame}`);
+  if (episode != null) parts.push(`Lượt ${episode + 1}/${job.episodes || 1}`);
+  if (frame != null) parts.push(`khung ${frame}`);
   if (job.elapsed) parts.push(fmtElapsed(job.elapsed));
   text.textContent = parts.join(' · ');
   box.title = text.textContent;
@@ -721,11 +729,11 @@ function handleJobEnd(job) {
   loadEpisodes(true);
   if (job.state === 'done') {
     const count = (job.videos || []).length;
-    toast(`Task completed${count ? ` — ${count} video${count === 1 ? '' : 's'}` : ''}.`, 'success');
+    toast(`Tác vụ hoàn thành${count ? ` — ${count} video` : ''}.`, 'success');
   } else if (job.state === 'failed') {
-    toast(job.error || 'Task failed.', 'error', 6500);
+    toast(job.error || 'Tác vụ thất bại.', 'error', 6500);
   } else if (job.state === 'cancelled') {
-    toast('Task cancelled.', 'info');
+    toast('Đã dừng tác vụ.', 'info');
   }
 }
 
@@ -752,17 +760,17 @@ function renderJob(job) {
   const frames = job.frames || [];
   const robot = job.config || armLabel(job.arm_mode) || '—';
   const cameraText = frames.length
-    ? `${frames.length} · ${frames.map((cam) => (CAMERA_LABEL[cam] || cam).replace(' Camera', '')).join(', ')}`
+    ? `${frames.length} · ${frames.map((cam) => shortCameraLabel(cam)).join(', ')}`
     : '—';
   $('#st-robot').textContent = robot;
   $('#st-robot').title = robot;
   $('#st-fps').textContent = live.fps == null ? '—' : String(live.fps);
   $('#st-cameras').textContent = cameraText;
   $('#st-cameras').title = cameraText;
-  $('#st-recording').textContent = state === 'recording' ? 'Yes' : state === 'done' ? 'Saved' : running ? 'Waiting' : 'No';
-  $('#st-result').textContent = state === 'done' ? 'Success'
-    : state === 'failed' ? 'Failed'
-      : state === 'cancelled' ? 'Cancelled' : '—';
+  $('#st-recording').textContent = state === 'recording' ? 'Có' : state === 'done' ? 'Đã lưu' : running ? 'Đang chờ' : 'Không';
+  $('#st-result').textContent = state === 'done' ? 'Thành công'
+    : state === 'failed' ? 'Thất bại'
+      : state === 'cancelled' ? 'Đã dừng' : '—';
   const progressEl = $('#st-progress');
   progressEl.hidden = false;
   progressEl.classList.toggle('done', state === 'done');
@@ -794,7 +802,7 @@ function renderJob(job) {
 }
 
 function renderStatusIdle() {
-  $('#status-badge').textContent = 'Idle';
+  $('#status-badge').textContent = 'Đang chờ';
   $('#status-badge').className = 'badge state';
   $('#st-task').textContent = '—';
   $('#st-task').title = '';
@@ -806,12 +814,12 @@ function renderStatusIdle() {
   $('#st-fps').textContent = '—';
   $('#st-cameras').textContent = '—';
   $('#st-cameras').title = '';
-  $('#st-recording').textContent = 'No';
+  $('#st-recording').textContent = 'Không';
   $('#st-result').textContent = '—';
   $('#st-progress').hidden = true;
   $('#st-message').textContent = 'Chưa có phiên chạy.';
   hideStatusError();
-  $('#workspace-context').textContent = 'No active run';
+  $('#workspace-context').textContent = 'Chưa có phiên chạy';
   $('#live-badge').hidden = true;
   renderSimState(null);
   updateFooterStatus(null);
@@ -830,7 +838,7 @@ function renderSimState(job) {
   const label = $('#sim-label');
   chip.className = 'chip';
   if (!job) {
-    label.textContent = 'Idle';
+    label.textContent = 'Đang chờ';
     return;
   }
   const state = job.state;
@@ -863,7 +871,7 @@ function renderLog(force = false) {
     return true;
   });
   if (!shown.length) {
-    body.innerHTML = '<div class="log-empty">No log output yet.</div>';
+    body.innerHTML = '<div class="log-empty">Chưa có nhật ký.</div>';
   } else {
     body.innerHTML = shown.map((line) => {
       const level = classifyLine(line);
@@ -884,14 +892,14 @@ function syncLogControls() {
   if (auto) {
     auto.classList.toggle('active', S.log.autoScroll);
     auto.setAttribute('aria-pressed', String(S.log.autoScroll));
-    auto.title = S.log.autoScroll ? 'Auto-scroll on' : 'Auto-scroll off';
+    auto.title = S.log.autoScroll ? 'Tự động cuộn: bật' : 'Tự động cuộn: tắt';
   }
   const pause = $('#log-pause');
   if (pause) {
     pause.classList.toggle('active', S.log.displayPaused);
     pause.setAttribute('aria-pressed', String(S.log.displayPaused));
     pause.innerHTML = svgIcon(S.log.displayPaused ? 'play' : 'pause');
-    pause.title = S.log.displayPaused ? 'Resume log display' : 'Pause log display';
+    pause.title = S.log.displayPaused ? 'Tiếp tục hiển thị nhật ký' : 'Tạm dừng hiển thị nhật ký';
   }
   const level = $('#log-level');
   if (level) level.value = S.log.filter;
@@ -933,10 +941,10 @@ function createCameraTile(cam) {
   tile.innerHTML = `
     <header class="cam-head">
       <span class="cam-name">${esc(CAMERA_LABEL[cam] || cam)}</span>
-      <span class="cam-status"><span class="dot"></span><span class="cam-status-text">Idle</span></span>
+      <span class="cam-status"><span class="dot"></span><span class="cam-status-text">Đang chờ</span></span>
       <div class="cam-actions">
-        <button type="button" class="icon-btn sm" data-action="snapshot" title="Snapshot ${esc(cam)}" aria-label="Snapshot ${esc(cam)}">${svgIcon('camera')}</button>
-        <button type="button" class="icon-btn sm" data-action="fullscreen" title="Fullscreen ${esc(cam)}" aria-label="Fullscreen ${esc(cam)}">${svgIcon('maximize')}</button>
+        <button type="button" class="icon-btn sm" data-action="snapshot" title="Chụp ảnh ${esc(CAMERA_LABEL[cam] || cam)}" aria-label="Chụp ảnh ${esc(CAMERA_LABEL[cam] || cam)}">${svgIcon('camera')}</button>
+        <button type="button" class="icon-btn sm" data-action="fullscreen" title="Toàn màn hình ${esc(CAMERA_LABEL[cam] || cam)}" aria-label="Toàn màn hình ${esc(CAMERA_LABEL[cam] || cam)}">${svgIcon('maximize')}</button>
       </div>
     </header>
     <div class="cam-body">
@@ -987,7 +995,7 @@ function renderLiveCameras(job) {
           img.remove();
           if (p) {
             p.hidden = false;
-            p.querySelector('span').textContent = 'Camera frame unavailable';
+            p.querySelector('span').textContent = 'Không có khung hình camera.';
           }
         });
         body.appendChild(img);
@@ -1000,17 +1008,17 @@ function renderLiveCameras(job) {
       if (placeholder) placeholder.hidden = true;
       status.className = 'cam-status' + (ended ? '' : ' live');
       const fps = job.live && job.live.fps;
-      statusText.textContent = ended ? 'Ended' : (fps ? `Live · ${fps} fps` : 'Live');
+      statusText.textContent = ended ? 'Đã kết thúc' : (fps ? `Trực tiếp · ${fps} fps` : 'Trực tiếp');
     } else {
       if (img) img.remove();
       if (placeholder) {
         placeholder.hidden = false;
         placeholder.querySelector('span').textContent = job
-          ? (RUNNING_STATES.includes(job.state) ? 'Waiting for frames…' : 'No frames recorded')
-          : 'No camera feed — run a task or replay an episode';
+          ? (RUNNING_STATES.includes(job.state) ? 'Đang chờ khung hình…' : 'Không có khung hình')
+          : 'Chưa có hình ảnh camera — hãy chạy tác vụ hoặc phát lại bản ghi';
       }
       status.className = 'cam-status';
-      statusText.textContent = job ? 'Waiting' : 'Idle';
+      statusText.textContent = 'Đang chờ';
     }
   }
   applyLayout(cams);
@@ -1155,19 +1163,19 @@ function snapshotCamera(tile, cam) {
     a.download = `${cam}-${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast('Đã lưu snapshot.', 'success', 2200);
+    toast('Đã lưu ảnh chụp.', 'success', 2200);
   }, 'image/png');
 }
 
 function toggleFullscreen(element) {
   if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
-  if (element.requestFullscreen) element.requestFullscreen().catch(() => toast('Fullscreen không khả dụng.', 'error'));
+  if (element.requestFullscreen) element.requestFullscreen().catch(() => toast('Không thể bật toàn màn hình.', 'error'));
 }
 
 /* --------------------------------------------------------------- replay */
 function startReplay(episode) {
   if (!episode || !episode.cameras || !episode.cameras.length) {
-    toast('Episode này chưa có video.', 'error');
+    toast('Bản ghi này chưa có video.', 'error');
     return;
   }
   if (S.replay) {
@@ -1209,13 +1217,13 @@ function startReplay(episode) {
     video.muted = true;
     video.addEventListener('loadedmetadata', () => updateReplayUI());
     video.addEventListener('error', () => {
-      body.innerHTML = `<div class="cam-placeholder">${svgIcon('alert')}<span>Video unavailable</span></div>`;
+      body.innerHTML = `<div class="cam-placeholder">${svgIcon('alert')}<span>Không xem được video</span></div>`;
     });
     body.appendChild(video);
     S.replay.videos[cam] = video;
     const status = tile.querySelector('.cam-status');
     status.className = 'cam-status replay';
-    tile.querySelector('.cam-status-text').textContent = 'Replay';
+    tile.querySelector('.cam-status-text').textContent = 'Phát lại';
   });
   const masterCam = S.replay.videos[S.primary] ? S.primary : cams[0];
   const master = S.replay.videos[masterCam];
@@ -1248,8 +1256,8 @@ function startReplay(episode) {
   $('#replay-bar').hidden = false;
   $('#replay-exit').hidden = false;
   $('#live-badge').hidden = true;
-  $('#replay-label').textContent = `${displayTask(episode.task)} · Episode ${pad3(episode.episode)} · ${episode.camera_count} cameras`;
-  $('#workspace-context').textContent = `${displayTask(episode.task)} · Replay`;
+  $('#replay-label').textContent = `${displayTask(episode.task)} · Lượt ${pad3(episode.episode)} · ${episode.camera_count} camera`;
+  $('#workspace-context').textContent = `${displayTask(episode.task)} · Phát lại`;
   updateReplayUI();
   updateSummary(S.job);
   loadJointData(true);
@@ -1328,7 +1336,7 @@ function renderReplayPlaceholders(cams) {
       S.replay.videos[cam] = video;
     }
     tile.querySelector('.cam-status').className = 'cam-status replay';
-    tile.querySelector('.cam-status-text').textContent = 'Replay';
+    tile.querySelector('.cam-status-text').textContent = 'Phát lại';
   });
 }
 
@@ -1392,7 +1400,7 @@ async function loadEpisodes(force = false) {
     }
   } catch (e) {
     if (!S.episodes.length) {
-      $('#history-body').innerHTML = '<div class="history-empty">Không tải được lịch sử episode.</div>';
+      $('#history-body').innerHTML = '<div class="history-empty">Không tải được lịch sử.</div>';
     }
   }
 }
@@ -1402,7 +1410,7 @@ function populateHistoryFilters() {
   if (!select) return;
   const tasks = Array.from(new Map(S.episodes.map((ep) => [ep.task, ep.task_display])).entries())
     .sort((a, b) => a[1].localeCompare(b[1]));
-  select.innerHTML = '<option value="">All tasks</option>' + tasks
+  select.innerHTML = '<option value="">Tất cả tác vụ</option>' + tasks
     .map(([task, display]) => `<option value="${esc(task)}">${esc(display)}</option>`).join('');
   if (!tasks.some(([task]) => task === S.history.task)) S.history.task = '';
   select.value = S.history.task;
@@ -1423,7 +1431,7 @@ function filteredEpisodes() {
 }
 
 function historyDisplayTime(ts) {
-  return new Date(ts * 1000).toLocaleString(undefined, {
+  return new Date(ts * 1000).toLocaleString('vi-VN', {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 }
@@ -1432,9 +1440,9 @@ function renderHistory() {
   const body = $('#history-body');
   const items = filteredEpisodes();
   const countEl = $('#history-count');
-  if (countEl) countEl.textContent = `${items.length} episode${items.length === 1 ? '' : 's'}`;
+  if (countEl) countEl.textContent = `${items.length} lượt`;
   if (!items.length) {
-    body.innerHTML = `<div class="history-empty">${S.episodes.length ? 'No episodes match the filters.' : 'No episodes yet. Run a task to record one.'}</div>`;
+    body.innerHTML = `<div class="history-empty">${S.episodes.length ? 'Không có bản ghi phù hợp bộ lọc.' : 'Chưa có bản ghi. Hãy chạy tác vụ để tạo bản ghi.'}</div>`;
     return;
   }
   const limited = items.slice(0, S.history.limit);
@@ -1448,14 +1456,14 @@ function renderHistory() {
     const first = eps[0];
     let title;
     if (first.run_id) {
-      title = first.run_prompt ? esc(first.run_prompt) : 'Prompt run';
+      title = first.run_prompt ? esc(first.run_prompt) : 'Phiên chạy theo câu lệnh';
     } else {
       title = `${esc(displayTask(first.task))} · ${esc(first.config)}`;
     }
     const meta = first.run_id
       ? `<span class="run-meta">${esc(first.run_id)}</span><span class="run-meta">${esc(first.config)}</span>`
       : '';
-    const runCount = `<span class="run-count">${eps.length} episode${eps.length === 1 ? '' : 's'}</span>`;
+    const runCount = `<span class="run-count">${eps.length} lượt</span>`;
     const open = S.history.closed.has(key) ? '' : ' open';
     return `<details class="run-group" data-run="${esc(key)}"${open}>
       <summary class="run-head"><svg class="icon run-caret"><use href="#i-chevron-down"/></svg><span class="run-title">${title}</span>${meta}${runCount}</summary>
@@ -1464,16 +1472,16 @@ function renderHistory() {
   }).join('');
   const remaining = items.length - limited.length;
   const more = remaining > 0
-    ? `<div class="episodes-more"><button type="button" class="btn ghost sm" data-action="history-more">Show ${Math.min(50, remaining)} more</button></div>`
+    ? `<div class="episodes-more"><button type="button" class="btn ghost sm" data-action="history-more">Hiện thêm ${Math.min(50, remaining)}</button></div>`
     : '';
   body.innerHTML = html + more;
   markSelectedEpisode();
 }
 
 function resultBadge(result) {
-  if (result === 'success') return '<span class="ep-badge success">Success</span>';
-  if (result === 'failed') return '<span class="ep-badge failed">Failed</span>';
-  return '<span class="ep-badge">Unknown</span>';
+  if (result === 'success') return '<span class="ep-badge success">Thành công</span>';
+  if (result === 'failed') return '<span class="ep-badge failed">Thất bại</span>';
+  return '<span class="ep-badge">Chưa xác định</span>';
 }
 
 function downloadHref(ep) {
@@ -1487,18 +1495,18 @@ function episodeRowHtml(ep) {
     ? `<img loading="lazy" src="${esc(ep.thumbnail)}" alt="" onerror="this.style.display='none'">`
     : `<div class="ph">${svgIcon('camera')}</div>`;
   return `<div class="ep-row" data-episode-id="${esc(ep.id)}" tabindex="0" role="button"
-      title="${esc(ep.task_display)} · Episode ${pad3(ep.episode)} · ${esc(historyDisplayTime(ep.mtime))}">
+      title="${esc(ep.task_display)} · Lượt ${pad3(ep.episode)} · ${esc(historyDisplayTime(ep.mtime))}">
     <div class="ep-thumb">${thumb}</div>
     <div class="ep-row-main">
       <span class="ep-row-title">${esc(ep.task_display)}</span>
-      <span class="ep-row-sub">Ep ${pad3(ep.episode)} · ${esc(armLabel(ep.arm_mode))} · ${ep.camera_count} cam${ep.camera_count === 1 ? '' : 's'}</span>
+      <span class="ep-row-sub">Lượt ${pad3(ep.episode)} · ${esc(armLabel(ep.arm_mode))} · ${ep.camera_count} camera</span>
     </div>
     ${resultBadge(ep.result)}
     <span class="ep-time">${esc(historyDisplayTime(ep.mtime))}</span>
     <div class="ep-actions">
-      <button type="button" class="btn ghost sm" data-action="replay" title="Replay episode" aria-label="Replay episode">${svgIcon('play')}</button>
-      ${ep.joints_url ? `<button type="button" class="btn ghost sm" data-action="joints" title="Joint telemetry" aria-label="Open joint telemetry">${svgIcon('chart')}</button>` : ''}
-      ${dl ? `<a class="btn ghost sm" href="${esc(dl.url)}" download="${esc(dl.name)}" data-action="download" title="Download head video" aria-label="Download head video">${svgIcon('download')}</a>` : ''}
+      <button type="button" class="btn ghost sm" data-action="replay" title="Phát lại bản ghi" aria-label="Phát lại bản ghi">${svgIcon('play')}</button>
+      ${ep.joints_url ? `<button type="button" class="btn ghost sm" data-action="joints" title="Dữ liệu khớp" aria-label="Mở dữ liệu khớp">${svgIcon('chart')}</button>` : ''}
+      ${dl ? `<a class="btn ghost sm" href="${esc(dl.url)}" download="${esc(dl.name)}" data-action="download" title="Tải video camera chính" aria-label="Tải video camera chính">${svgIcon('download')}</a>` : ''}
     </div>
   </div>`;
 }
@@ -1534,7 +1542,7 @@ function renderGpu() {
   if (!gpu) {
     chip.textContent = 'GPU —';
     chip.classList.remove('warn');
-    chip.title = 'GPU information unavailable';
+    chip.title = 'Không có thông tin GPU.';
     return;
   }
   const usedGb = (gpu.used_mib / 1024).toFixed(1);
@@ -1543,8 +1551,8 @@ function renderGpu() {
   chip.innerHTML = `<span class="gpu-chip-text">GPU ${util}${usedGb}/${totalGb} GB</span><span class="gpu-chip-mini mono">${usedGb}/${totalGb}G</span>`;
   chip.classList.toggle('warn', gpu.ok === false);
   chip.title = gpu.ok
-    ? `GPU utilization ${gpu.utilization ?? '?'}% · ${gpu.free_mib} MiB free`
-    : `Low VRAM: ${gpu.free_mib} MiB free (minimum ${gpu.min_free_mib} MiB)`;
+    ? `GPU đang dùng ${gpu.utilization ?? '?'}% · còn ${gpu.free_mib} MiB trống`
+    : `VRAM thấp: còn ${gpu.free_mib} MiB (tối thiểu ${gpu.min_free_mib} MiB)`;
 }
 
 /* --------------------------------------------------------------- settings */
@@ -1555,7 +1563,7 @@ async function openSettings() {
     $('#set-repo').textContent = S.info.repo || '—';
     $('#set-gpu-min').textContent = `${S.info.gpu_min_free_mib} MiB`;
   } catch (e) {
-    $('#set-data-root').textContent = 'unavailable';
+    $('#set-data-root').textContent = 'không khả dụng';
   }
   $('#settings-dialog').showModal();
 }
@@ -1589,7 +1597,7 @@ function bindEvents() {
   $('#policy-select').addEventListener('change', (event) => {
     if (event.target.value !== 'scripted') {
       event.target.value = 'scripted';
-      toast('SmolVLA/Replay chưa được cấu hình như policy. Dùng Replay ở lịch sử episode.', 'info', 4200);
+      toast('SmolVLA/Phát lại chưa được cấu hình làm phương thức điều khiển. Hãy dùng Phát lại trong Lịch sử.', 'info', 4200);
     }
   });
 
@@ -1673,9 +1681,9 @@ function bindEvents() {
       } else {
         fallbackCopy(text);
       }
-      toast('Đã copy log.', 'success', 2200);
+      toast('Đã sao chép nhật ký.', 'success', 2200);
     } catch (e) {
-      toast('Không copy được log.', 'error');
+      toast('Không sao chép được nhật ký.', 'error');
     }
   });
   $('#log-clear').addEventListener('click', () => {
@@ -1863,23 +1871,23 @@ function updateSummary(job) {
     const master = S.replay.master;
     const current = master && Number.isFinite(master.currentTime) ? master.currentTime : 0;
     const duration = master && Number.isFinite(master.duration) ? master.duration : 0;
-    stateEl.textContent = 'Replay';
+    stateEl.textContent = 'Phát lại';
     detailEl.textContent = displayTask(ep.task);
     episodeEl.textContent = pad3(ep.episode);
     taskEl.textContent = ep.config;
     frameEl.textContent = String(Math.round(current * 30));
-    frameDetail.textContent = 'video frame';
+    frameDetail.textContent = 'khung hình video';
     elapsedEl.textContent = fmtClock(current);
     elapsedDetail.textContent = `/ ${fmtClock(duration)}`;
     fpsEl.textContent = '30';
-    fpsDetail.textContent = 'replay';
+    fpsDetail.textContent = 'phát lại';
     camerasEl.textContent = String(ep.camera_count || 0);
     cameraDetail.textContent = (ep.cameras || []).map((cam) => CAMERA_LABEL[cam.camera] || cam.camera).join(' · ');
     return;
   }
   if (!job) {
-    stateEl.textContent = 'Idle';
-    detailEl.textContent = 'No active run';
+    stateEl.textContent = 'Đang chờ';
+    detailEl.textContent = 'Chưa có phiên chạy';
     episodeEl.textContent = '—';
     taskEl.textContent = '—';
     frameEl.textContent = '—';
@@ -1905,16 +1913,16 @@ function updateSummary(job) {
   taskEl.textContent = job.config || armLabel(job.arm_mode);
   const frame = progress.frame ?? live.frame_index;
   frameEl.textContent = frame == null ? '—' : String(frame);
-  frameDetail.textContent = frame == null ? '—' : 'saved index';
+  frameDetail.textContent = frame == null ? '—' : 'chỉ số đã lưu';
   elapsedEl.textContent = fmtElapsed(job.elapsed);
-  elapsedDetail.textContent = job.state;
+  elapsedDetail.textContent = STATE_LABEL[job.state] || job.state;
   fpsEl.textContent = live.fps == null ? '—' : String(live.fps);
-  fpsDetail.textContent = live.fps == null ? '—' : 'live preview';
+  fpsDetail.textContent = live.fps == null ? '—' : 'xem trước trực tiếp';
   const frames = job.frames || [];
   camerasEl.textContent = String(frames.length || 0);
   cameraDetail.textContent = frames.length
-    ? frames.map((cam) => (CAMERA_LABEL[cam] || cam).replace(' Camera', '')).join(' · ')
-    : 'waiting';
+    ? frames.map((cam) => shortCameraLabel(cam)).join(' · ')
+    : 'đang chờ';
 }
 
 function updateJointButtons(enabled) {
@@ -1923,10 +1931,10 @@ function updateJointButtons(enabled) {
 }
 
 function jointSourceLabel() {
-  if (S.joint.source === 'replay') return 'Replay';
-  if (S.joint.source === 'live') return S.job && isRunning() ? 'Live' : 'Recorded';
-  if (S.joint.source === 'latest') return 'Latest recording';
-  return 'Telemetry';
+  if (S.joint.source === 'replay') return 'Phát lại';
+  if (S.joint.source === 'live') return S.job && isRunning() ? 'Trực tiếp' : 'Đã ghi';
+  if (S.joint.source === 'latest') return 'Bản ghi gần nhất';
+  return 'Dữ liệu khớp';
 }
 
 function loadJointData(force = false) {
@@ -1946,7 +1954,7 @@ function loadJointData(force = false) {
       source = 'replay';
       episode = ep.episode;
     } else {
-      reason = 'Episode này không có joint telemetry (bản ghi cũ hoặc quay tay).';
+      reason = 'Bản ghi này không có dữ liệu khớp (bản ghi cũ hoặc quay tay).';
     }
   } else if (S.job) {
     url = `/api/live/${encodeURIComponent(S.job.id)}/joints?limit=4000`;
@@ -1964,7 +1972,7 @@ function loadJointData(force = false) {
       episode = latest.episode;
       task = latest.task;
     } else {
-      reason = 'Chưa có phiên chạy nào ghi joint telemetry — chạy task hoặc replay episode mới.';
+      reason = 'Chưa có phiên chạy nào ghi dữ liệu khớp — hãy chạy tác vụ hoặc phát lại bản ghi mới.';
     }
   }
   if (!url) {
@@ -2003,7 +2011,7 @@ function loadJointData(force = false) {
     })
     .catch(() => {
       if (!J.data) {
-        J.reason = 'Không đọc được joint telemetry.';
+        J.reason = 'Không đọc được dữ liệu khớp.';
         renderJoint();
       }
     })
@@ -2015,8 +2023,8 @@ function jointMetaText() {
   const ep = S.joint.episode;
   const bits = [jointSourceLabel()];
   if (S.joint.task) bits.push(displayTask(S.joint.task));
-  if (ep != null) bits.push(`ep ${ep + 1}`);
-  bits.push(`${samples.length} samples`);
+  if (ep != null) bits.push(`lượt ${ep + 1}`);
+  bits.push(`${samples.length} mẫu`);
   return bits.join(' · ');
 }
 
@@ -2036,10 +2044,10 @@ function renderJoint() {
     Number.isFinite(sample.left_grip) || Number.isFinite(sample.right_grip));
   if (!samples.length || (!hasLeft && !hasRight)) {
     empty.hidden = false;
-    empty.textContent = J.reason || 'No joint samples yet — run a task or replay an episode with telemetry.';
+    empty.textContent = J.reason || 'Chưa có dữ liệu khớp — hãy chạy tác vụ hoặc phát lại một bản ghi.';
     charts.replaceChildren();
     legend.replaceChildren();
-    $('#joint-meta').textContent = J.reason || 'No samples';
+    $('#joint-meta').textContent = J.reason || 'Chưa có dữ liệu';
     $('#joint-tooltip').hidden = true;
     J.hover = null;
     J.charts = [];
@@ -2050,7 +2058,7 @@ function renderJoint() {
   empty.hidden = true;
   $('#joint-meta').textContent = jointMetaText();
   if (S.joint.source === 'latest' && !S.job && !S.replayMode) {
-    $('#workspace-context').textContent = `Latest recording · ${displayTask(S.joint.task || '')}`;
+    $('#workspace-context').textContent = `Bản ghi gần nhất · ${displayTask(S.joint.task || '')}`;
   }
   updateJointButtons(true);
   const key = `${hasLeft ? 'L' : ''}${hasRight ? 'R' : ''}${hasGrip ? 'G' : ''}|${window.innerWidth <= 720 ? 'm' : 'd'}`;
@@ -2066,23 +2074,23 @@ function buildJointChartDom(hasLeft, hasRight, hasGrip) {
   const wrap = $('#joint-charts');
   wrap.replaceChildren();
   const arms = [];
-  if (hasLeft) arms.push(['left', 'Left arm']);
-  if (hasRight) arms.push(['right', 'Right arm']);
+  if (hasLeft) arms.push(['left', 'Tay trái']);
+  if (hasRight) arms.push(['right', 'Tay phải']);
   for (const [arm, title] of arms) {
     const chart = document.createElement('div');
     chart.className = 'joint-chart';
     chart.dataset.arm = arm;
-    chart.innerHTML = `<header class="joint-chart-head"><span>${title}</span><span>deg</span></header><canvas></canvas>`;
+    chart.innerHTML = `<header class="joint-chart-head"><span>${title}</span><span>độ</span></header><canvas></canvas>`;
     wrap.appendChild(chart);
   }
   if (hasGrip) {
     const chart = document.createElement('div');
     chart.className = 'joint-chart gripper';
     const legend = [
-      `<span class="lg"><i class="sw" style="background:${GRIPPER_COLORS[0]}"></i>Left</span>`,
-      hasRight ? `<span class="lg"><i class="sw" style="background:${GRIPPER_COLORS[1]}"></i>Right</span>` : '',
+      `<span class="lg"><i class="sw" style="background:${GRIPPER_COLORS[0]}"></i>Trái</span>`,
+      hasRight ? `<span class="lg"><i class="sw" style="background:${GRIPPER_COLORS[1]}"></i>Phải</span>` : '',
     ].join('');
-    chart.innerHTML = `<header class="joint-chart-head"><span>Gripper</span><span class="chart-legend">${legend}</span><span>%</span></header><canvas></canvas>`;
+    chart.innerHTML = `<header class="joint-chart-head"><span>Tay gắp</span><span class="chart-legend">${legend}</span><span>%</span></header><canvas></canvas>`;
     wrap.appendChild(chart);
   }
   // The plot column is narrow (camera + plot + sidebar are all visible), so
@@ -2110,7 +2118,7 @@ function buildJointChartDom(hasLeft, hasRight, hasGrip) {
 function renderJointLegend(hasLeft, hasRight, hasGrip) {
   const items = JOINT_COLORS.map((color, index) =>
     `<span class="lg"><i class="sw" style="background:${color}"></i>J${index + 1}</span>`).join('');
-  const note = hasRight ? '<span class="lg muted">Mỗi panel một tay; màu theo khớp.</span>' : '';
+  const note = hasRight ? '<span class="lg muted">Mỗi tay một biểu đồ; màu theo khớp.</span>' : '';
   $('#joint-legend').innerHTML = items + note;
 }
 
@@ -2194,10 +2202,10 @@ function drawJointCharts() {
       unit = '%';
       minSpan = 10;
       series = [
-        { label: 'Left', color: GRIPPER_COLORS[0], values: visible.map((sample) => Number.isFinite(sample.left_grip) ? sample.left_grip * 100 : null) },
+        { label: 'Trái', color: GRIPPER_COLORS[0], values: visible.map((sample) => Number.isFinite(sample.left_grip) ? sample.left_grip * 100 : null) },
       ];
       if (visible.some((sample) => Number.isFinite(sample.right_grip))) {
-        series.push({ label: 'Right', color: GRIPPER_COLORS[1], values: visible.map((sample) => Number.isFinite(sample.right_grip) ? sample.right_grip * 100 : null) });
+        series.push({ label: 'Phải', color: GRIPPER_COLORS[1], values: visible.map((sample) => Number.isFinite(sample.right_grip) ? sample.right_grip * 100 : null) });
       }
     }
     drawJointCanvas(canvas, series, { x0, x1, unit, minSpan, visible });
@@ -2402,24 +2410,24 @@ function updateJointTooltip() {
   if (Array.isArray(sample.left)) {
     sample.left.forEach((value, index) => {
       if (Number.isFinite(value)) {
-        rows.push(`<div class="tt-row"><span><i class="sw" style="background:${JOINT_COLORS[index]}"></i>L J${index + 1}</span><b>${(value * RAD2DEG).toFixed(1)}°</b></div>`);
+        rows.push(`<div class="tt-row"><span><i class="sw" style="background:${JOINT_COLORS[index]}"></i>Trái J${index + 1}</span><b>${(value * RAD2DEG).toFixed(1)}°</b></div>`);
       }
     });
     if (Number.isFinite(sample.left_grip)) {
-      rows.push(`<div class="tt-row"><span><i class="sw" style="background:${GRIPPER_COLORS[0]}"></i>L grip</span><b>${(sample.left_grip * 100).toFixed(0)}%</b></div>`);
+      rows.push(`<div class="tt-row"><span><i class="sw" style="background:${GRIPPER_COLORS[0]}"></i>Tay gắp trái</span><b>${(sample.left_grip * 100).toFixed(0)}%</b></div>`);
     }
   }
   if (Array.isArray(sample.right)) {
     sample.right.forEach((value, index) => {
       if (Number.isFinite(value)) {
-        rows.push(`<div class="tt-row"><span><i class="sw" style="background:${JOINT_COLORS[index]}"></i>R J${index + 1}</span><b>${(value * RAD2DEG).toFixed(1)}°</b></div>`);
+        rows.push(`<div class="tt-row"><span><i class="sw" style="background:${JOINT_COLORS[index]}"></i>Phải J${index + 1}</span><b>${(value * RAD2DEG).toFixed(1)}°</b></div>`);
       }
     });
     if (Number.isFinite(sample.right_grip)) {
-      rows.push(`<div class="tt-row"><span><i class="sw" style="background:${GRIPPER_COLORS[1]}"></i>R grip</span><b>${(sample.right_grip * 100).toFixed(0)}%</b></div>`);
+      rows.push(`<div class="tt-row"><span><i class="sw" style="background:${GRIPPER_COLORS[1]}"></i>Tay gắp phải</span><b>${(sample.right_grip * 100).toFixed(0)}%</b></div>`);
     }
   }
-  tooltip.innerHTML = `<div class="tt-head">t ${sample.x.toFixed(2)} s · frame ${sample.frame ?? '—'}</div><div class="tt-grid">${rows.join('')}</div>`;
+  tooltip.innerHTML = `<div class="tt-head">t ${sample.x.toFixed(2)} s · khung ${sample.frame ?? '—'}</div><div class="tt-grid">${rows.join('')}</div>`;
   tooltip.hidden = false;
   const body = $('#joint-body');
   const bodyRect = body.getBoundingClientRect();
@@ -2436,12 +2444,12 @@ function openJointTable() {
   const samples = S.joint.samples || [];
   if (!samples.length) return;
   const hasRight = samples.some((sample) => Array.isArray(sample.right));
-  const head = ['t (s)', 'frame', 'ep'];
-  for (let index = 0; index < 6; index++) head.push(`L J${index + 1}`);
-  head.push('L grip');
+  const head = ['Thời gian (s)', 'Khung hình', 'Lượt'];
+  for (let index = 0; index < 6; index++) head.push(`Trái J${index + 1}`);
+  head.push('Tay gắp trái');
   if (hasRight) {
-    for (let index = 0; index < 6; index++) head.push(`R J${index + 1}`);
-    head.push('R grip');
+    for (let index = 0; index < 6; index++) head.push(`Phải J${index + 1}`);
+    head.push('Tay gắp phải');
   }
   const start = samples[0].t;
   const rows = samples.slice(-300).map((sample) => {

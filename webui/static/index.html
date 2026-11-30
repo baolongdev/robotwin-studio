@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RoboTwin Studio · Panthera-HT Simulation</title>
+  <title>RoboTwin Studio · Mô phỏng robot Panthera-HT</title>
   <meta name="color-scheme" content="light">
   <link rel="stylesheet" href="/static/app.css">
 </head>
@@ -52,59 +52,59 @@
       <div class="logo" aria-hidden="true"><svg class="icon"><use href="#i-bot"/></svg></div>
       <div class="brand">
         <span class="app-title"><span class="app-title-full">RoboTwin Studio</span><span class="app-title-short">RoboTwin</span></span>
-        <span class="app-sub">Panthera-HT / Simulation</span>
+        <span class="app-sub">Panthera-HT · Mô phỏng robot</span>
       </div>
-      <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Toggle task control" title="Task control">
+      <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Bật/tắt điều khiển tác vụ" title="Điều khiển tác vụ">
         <svg class="icon"><use href="#i-panel"/></svg>
       </button>
     </div>
     <div class="topbar-right">
-      <span class="chip status-chip" id="connection" title="Backend connection">
-        <span class="dot"></span><span id="connection-label">Connecting…</span>
+      <span class="chip status-chip" id="connection" title="Kết nối máy chủ mô phỏng">
+        <span class="dot"></span><span id="connection-label">Đang kết nối…</span>
       </span>
-      <span class="chip" id="sim-chip" title="Simulation state">
-        <span class="dot" id="sim-dot"></span><span id="sim-label">Idle</span>
+      <span class="chip" id="sim-chip" title="Trạng thái mô phỏng">
+        <span class="dot" id="sim-dot"></span><span id="sim-label">Đang chờ</span>
       </span>
       <span class="chip mono" id="gpu-chip" title="">GPU —</span>
-      <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">
+      <button class="icon-btn" id="settings-btn" title="Cài đặt" aria-label="Cài đặt">
         <svg class="icon"><use href="#i-settings"/></svg>
       </button>
     </div>
   </header>
 
-  <section class="stats-strip" aria-label="Simulation summary">
-    <div class="stat-cell"><small>State</small><strong id="sum-state">Idle</strong><span id="sum-detail">No active run</span></div>
-    <div class="stat-cell"><small>Episode</small><strong id="sum-episode">—</strong><span id="sum-task">—</span></div>
-    <div class="stat-cell"><small>Frame</small><strong id="sum-frame">—</strong><span id="sum-frame-detail">—</span></div>
-    <div class="stat-cell"><small>Elapsed</small><strong id="sum-elapsed">—</strong><span id="sum-elapsed-detail">—</span></div>
-    <div class="stat-cell"><small>Live FPS</small><strong id="sum-fps">—</strong><span id="sum-fps-detail">—</span></div>
-    <div class="stat-cell"><small>Cameras</small><strong id="sum-cameras">—</strong><span id="sum-camera-detail">—</span></div>
+  <section class="stats-strip" aria-label="Tóm tắt mô phỏng">
+    <div class="stat-cell"><small>Trạng thái</small><strong id="sum-state">Đang chờ</strong><span id="sum-detail">Chưa có phiên chạy</span></div>
+    <div class="stat-cell"><small>Lượt chạy</small><strong id="sum-episode">—</strong><span id="sum-task">—</span></div>
+    <div class="stat-cell"><small>Khung hình</small><strong id="sum-frame">—</strong><span id="sum-frame-detail">—</span></div>
+    <div class="stat-cell"><small>Thời gian</small><strong id="sum-elapsed">—</strong><span id="sum-elapsed-detail">—</span></div>
+    <div class="stat-cell"><small>FPS</small><strong id="sum-fps">—</strong><span id="sum-fps-detail">—</span></div>
+    <div class="stat-cell"><small>Camera</small><strong id="sum-cameras">—</strong><span id="sum-camera-detail">—</span></div>
   </section>
 
   <div class="content">
     <main class="workspace" id="workspace">
       <div class="workspace-toolbar">
         <div class="toolbar-left">
-          <span class="panel-title" id="workspace-title">Cameras &amp; Joints</span>
-          <span class="live-badge" id="live-badge" hidden><span class="dot"></span>Live</span>
-          <span class="muted small truncate" id="workspace-context">No active run</span>
+          <span class="panel-title" id="workspace-title">Camera &amp; Khớp</span>
+          <span class="live-badge" id="live-badge" hidden><span class="dot"></span>Trực tiếp</span>
+          <span class="muted small truncate" id="workspace-context">Chưa có phiên chạy</span>
         </div>
         <div class="toolbar-right">
           <button class="btn ghost sm" id="replay-exit" hidden>
-            <svg class="icon"><use href="#i-x"/></svg>Exit replay
+            <svg class="icon"><use href="#i-x"/></svg>Thoát phát lại
           </button>
           <label class="inline-field" id="primary-field" for="primary-camera">
-            <span>Primary</span>
+            <span>Camera chính</span>
             <select id="primary-camera" class="select xs"></select>
           </label>
-          <div class="segmented" id="layout-modes" role="group" aria-label="Camera layout">
-            <button type="button" class="seg" data-mode="main" title="Single camera" aria-pressed="false"><svg class="icon"><use href="#i-camera"/></svg></button>
-            <button type="button" class="seg" data-mode="main-secondary" title="Main + secondary" aria-pressed="true"><svg class="icon"><use href="#i-layout-top"/></svg></button>
-            <button type="button" class="seg" data-mode="split" title="Split" aria-pressed="false"><svg class="icon"><use href="#i-columns"/></svg></button>
-            <button type="button" class="seg" data-mode="grid" title="Grid" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button>
-            <button type="button" class="seg" data-mode="pip" title="Picture in picture" aria-pressed="false"><svg class="icon"><use href="#i-pip"/></svg></button>
+          <div class="segmented" id="layout-modes" role="group" aria-label="Bố cục camera">
+            <button type="button" class="seg" data-mode="main" title="Một camera" aria-pressed="false"><svg class="icon"><use href="#i-camera"/></svg></button>
+            <button type="button" class="seg" data-mode="main-secondary" title="Chính và phụ" aria-pressed="true"><svg class="icon"><use href="#i-layout-top"/></svg></button>
+            <button type="button" class="seg" data-mode="split" title="Chia đôi" aria-pressed="false"><svg class="icon"><use href="#i-columns"/></svg></button>
+            <button type="button" class="seg" data-mode="grid" title="Dạng lưới" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button>
+            <button type="button" class="seg" data-mode="pip" title="Hình trong hình" aria-pressed="false"><svg class="icon"><use href="#i-pip"/></svg></button>
           </div>
-          <button class="icon-btn" id="workspace-fullscreen" title="Fullscreen workspace" aria-label="Fullscreen workspace">
+          <button class="icon-btn" id="workspace-fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình">
             <svg class="icon"><use href="#i-maximize"/></svg>
           </button>
         </div>
@@ -113,145 +113,146 @@
       <div class="workspace-body" id="workspace-body">
         <div class="camera-area" id="camera-area"></div>
 
-        <section class="joint-panel" id="joint-panel" aria-label="Joint telemetry">
+        <section class="joint-panel" id="joint-panel" aria-label="Dữ liệu khớp">
           <header class="joint-head">
             <div class="joint-title">
-              <span class="panel-title">Joint telemetry</span>
-              <span class="muted small" id="joint-meta">No samples</span>
+              <span class="panel-title">Dữ liệu khớp</span>
+              <span class="muted small" id="joint-meta">Chưa có dữ liệu</span>
             </div>
             <div class="joint-controls">
-              <label class="inline-field" for="joint-window">Window
-                <select id="joint-window" class="select xs" aria-label="Joint chart time window">
+              <label class="inline-field" for="joint-window" title="Khoảng thời gian biểu đồ khớp">Cửa sổ
+                <select id="joint-window" class="select xs" aria-label="Khoảng thời gian biểu đồ khớp">
                   <option value="10">10 s</option>
                   <option value="30" selected>30 s</option>
                   <option value="60">60 s</option>
-                  <option value="0">All</option>
+                  <option value="0">Tất cả</option>
                 </select>
               </label>
-              <label class="inline-field"><input type="checkbox" id="joint-pause"> Pause</label>
-              <button type="button" class="btn ghost sm" id="joint-table">Table</button>
+              <label class="inline-field" title="Tạm dừng"><input type="checkbox" id="joint-pause" aria-label="Tạm dừng"> <span>Tạm dừng</span></label>
+              <button type="button" class="btn ghost sm" id="joint-table">Bảng</button>
               <button type="button" class="btn ghost sm" id="joint-csv">CSV</button>
             </div>
           </header>
           <div class="joint-body" id="joint-body">
             <div class="joint-legend" id="joint-legend"></div>
             <div class="joint-charts" id="joint-charts"></div>
-            <div class="joint-empty" id="joint-empty">No joint samples yet — run a task or replay an episode with telemetry.</div>
+            <div class="joint-empty" id="joint-empty">Chưa có dữ liệu khớp — hãy chạy tác vụ hoặc phát lại một bản ghi.</div>
             <div class="joint-tooltip" id="joint-tooltip" hidden></div>
           </div>
         </section>
       </div>
 
       <div class="replay-bar" id="replay-bar" hidden>
-        <button class="icon-btn" id="replay-play" title="Play / pause" aria-label="Play / pause"><svg class="icon"><use href="#i-play"/></svg></button>
-        <input type="range" id="replay-seek" min="0" max="1000" value="0" step="1" aria-label="Replay position">
+        <button class="icon-btn" id="replay-play" title="Phát / tạm dừng" aria-label="Phát / tạm dừng"><svg class="icon"><use href="#i-play"/></svg></button>
+        <input type="range" id="replay-seek" min="0" max="1000" value="0" step="1" aria-label="Vị trí phát lại">
         <span class="mono small" id="replay-time">0:00 / 0:00</span>
         <span class="muted small truncate" id="replay-label"></span>
-        <button class="btn ghost sm" id="replay-close">Close</button>
+        <button class="btn ghost sm" id="replay-close">Đóng</button>
       </div>
     </main>
 
-    <aside class="sidebar" id="sidebar" aria-label="Task control">
+    <aside class="sidebar" id="sidebar" aria-label="Điều khiển tác vụ">
       <div class="sidebar-head">
-        <span class="panel-title">Task Control</span>
-        <button class="icon-btn" id="sidebar-collapse" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <span class="panel-title">Điều khiển tác vụ</span>
+        <button class="icon-btn" id="sidebar-collapse" title="Thu gọn thanh điều khiển" aria-label="Thu gọn thanh điều khiển">
           <svg class="icon"><use href="#i-chevron-right"/></svg>
         </button>
       </div>
 
-      <div class="sidebar-tabs" id="sidebar-tabs" role="tablist" aria-label="Task control sections">
+      <div class="sidebar-tabs" id="sidebar-tabs" role="tablist" aria-label="Các mục điều khiển tác vụ">
         <button type="button" class="sidebar-tab active" id="tab-task" role="tab" data-tab="task" aria-selected="true" aria-controls="panel-task" tabindex="0">
-          <svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>Task</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>Tác vụ</span>
         </button>
         <button type="button" class="sidebar-tab" id="tab-config" role="tab" data-tab="config" aria-selected="false" aria-controls="panel-config" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Config</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Cấu hình</span>
         </button>
         <button type="button" class="sidebar-tab" id="tab-status" role="tab" data-tab="status" aria-selected="false" aria-controls="panel-status" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span>Status</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span>Trạng thái</span>
         </button>
         <button type="button" class="sidebar-tab" id="tab-logs" role="tab" data-tab="logs" aria-selected="false" aria-controls="panel-logs" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-square-terminal"/></svg><span>Logs</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-square-terminal"/></svg><span>Nhật ký</span>
         </button>
         <button type="button" class="sidebar-tab" id="tab-episodes" role="tab" data-tab="episodes" aria-selected="false" aria-controls="panel-episodes" tabindex="-1">
-          <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Episodes</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span>
         </button>
       </div>
 
       <div class="sidebar-content" id="sidebar-content">
         <section class="tab-panel active" id="panel-task" role="tabpanel" aria-labelledby="tab-task" data-panel="task" tabindex="0">
           <div class="tab-section">
-            <div class="section-head"><h3>Environment</h3><span class="badge subtle" id="env-source">auto prompt</span></div>
+            <div class="section-head"><h3>Môi trường</h3><span class="badge subtle" id="env-source">tự động</span></div>
             <div class="combobox" id="env-combo">
-              <button type="button" class="combo-trigger" id="env-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Environment">
-                <span id="env-value">Auto (theo prompt)</span>
+              <button type="button" class="combo-trigger" id="env-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Môi trường">
+                <span id="env-value">Tự động theo câu lệnh</span>
                 <svg class="icon"><use href="#i-chevron-down"/></svg>
               </button>
               <div class="combo-popover" id="env-popover" hidden>
                 <div class="combo-search">
                   <svg class="icon"><use href="#i-search"/></svg>
-                  <input id="env-search" placeholder="Search environments…" autocomplete="off" aria-label="Search environments">
+                  <input id="env-search" placeholder="Tìm môi trường…" autocomplete="off" aria-label="Tìm môi trường">
                 </div>
                 <div class="combo-list" id="env-list" role="listbox"></div>
               </div>
             </div>
 
-            <label class="field-label" for="robot-select">Robot configuration</label>
+            <label class="field-label" for="robot-select">Cấu hình robot</label>
             <select id="robot-select" class="select"></select>
           </div>
 
           <div class="tab-section">
-            <div class="section-head"><h3>Task instruction</h3></div>
-            <textarea id="prompt-input" class="textarea" maxlength="500" rows="3" aria-label="Task instruction" placeholder="Describe what you want the robot to do…"></textarea>
-            <div class="resolved" id="resolved"><span class="muted">Nhập prompt hoặc chọn environment.</span></div>
+            <div class="section-head"><h3>Câu lệnh điều khiển</h3></div>
+            <textarea id="prompt-input" class="textarea" maxlength="500" rows="3" aria-label="Câu lệnh điều khiển" placeholder="Nhập yêu cầu bạn muốn robot thực hiện…"></textarea>
+            <div class="resolved" id="resolved"><span class="muted">Nhập câu lệnh hoặc chọn môi trường.</span></div>
             <div class="suggestions" id="suggestions"></div>
           </div>
 
           <div class="tab-section">
-            <div class="section-head"><h3>Execution policy</h3></div>
-            <select id="policy-select" class="select" aria-label="Execution policy" title="Scripted Expert · CuRobo motion planning. Prompt chỉ chọn task/chế độ; chuyển động do expert scripted quyết định, không phải VLA inference.">
-              <option value="scripted">Scripted Expert</option>
-              <option value="smolvla" disabled>SmolVLA — chưa cấu hình</option>
-              <option value="replay" disabled>Replay — dùng lịch sử episode</option>
+            <div class="section-head"><h3>Phương thức điều khiển</h3></div>
+            <select id="policy-select" class="select" aria-label="Phương thức điều khiển" title="Điều khiển theo kịch bản · Robot thực thi tác vụ theo kịch bản được định nghĩa trước. Câu lệnh dùng để lựa chọn tác vụ; hệ thống chưa dùng SmolVLA để dự đoán hành động.">
+              <option value="scripted">Điều khiển theo kịch bản</option>
+              <option value="smolvla" disabled>SmolVLA — Chưa cấu hình</option>
+              <option value="replay" disabled>Phát lại — Sử dụng bản ghi</option>
             </select>
+            <p class="hint policy-hint" title="Robot thực thi tác vụ theo kịch bản được định nghĩa trước. Câu lệnh dùng để lựa chọn tác vụ; hệ thống chưa dùng SmolVLA để dự đoán hành động.">CuRobo · Lập kế hoạch chuyển động</p>
           </div>
         </section>
 
         <section class="tab-panel" id="panel-config" role="tabpanel" aria-labelledby="tab-config" data-panel="config" tabindex="0" hidden>
           <div class="tab-section">
-            <div class="section-head"><h3>Simulation</h3></div>
+            <div class="section-head"><h3>Mô phỏng</h3></div>
             <div class="config-grid">
               <div class="field">
-                <label class="field-label" for="seed-input">Seed</label>
-                <input id="seed-input" class="input" type="number" min="0" step="1" placeholder="Auto">
+                <label class="field-label" for="seed-input">Seed ngẫu nhiên</label>
+                <input id="seed-input" class="input" type="number" min="0" step="1" placeholder="Tự động">
               </div>
               <div class="field">
-                <label class="field-label" for="episodes-input">Episodes</label>
+                <label class="field-label" for="episodes-input">Số lượt thực hiện</label>
                 <input id="episodes-input" class="input" type="number" min="1" max="10" step="1" value="1">
               </div>
             </div>
             <div class="switch-row">
               <div>
-                <div class="switch-label">Domain randomization</div>
-                <div class="hint">Random background, clutter and lighting</div>
+                <div class="switch-label">Ngẫu nhiên hóa môi trường</div>
+                <div class="hint">Thay đổi nền, vật thể phụ và ánh sáng</div>
               </div>
-              <button class="switch" id="random-switch" role="switch" aria-checked="true" aria-label="Domain randomization"><span></span></button>
+              <button class="switch" id="random-switch" role="switch" aria-checked="true" aria-label="Ngẫu nhiên hóa môi trường"><span></span></button>
             </div>
           </div>
 
           <div class="tab-section">
-            <div class="section-head"><h3>Recording</h3></div>
-            <div class="kv"><span>Output</span><code id="adv-output">data/prompt_lab/&lt;run-id&gt;</code></div>
-            <div class="kv"><span>Cameras</span><span id="adv-cameras">Head + wrist (theo task)</span></div>
+            <div class="section-head"><h3>Ghi dữ liệu</h3></div>
+            <div class="kv"><span>Thư mục lưu</span><code id="adv-output">data/prompt_lab/&lt;run-id&gt;</code></div>
+            <div class="kv"><span>Camera</span><span id="adv-cameras">Camera chính + cổ tay (theo tác vụ)</span></div>
             <div class="kv"><span>Video</span><span>30 fps · H.264</span></div>
-            <div class="kv"><span>Joint telemetry</span><span>Tự động · ~12 Hz</span></div>
+            <div class="kv"><span>Dữ liệu khớp</span><span>Tự động · ~12 Hz</span></div>
           </div>
 
           <div class="tab-section">
             <details class="advanced" id="advanced">
-              <summary><span>Advanced settings</span><svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+              <summary><span>Cấu hình nâng cao</span><svg class="icon"><use href="#i-chevron-down"/></svg></summary>
               <div class="advanced-body">
-                <div class="kv"><span>Planner</span><span>CuRobo + MPlib</span></div>
-                <div class="kv"><span>Max runtime</span><span id="adv-timeout">15 phút</span></div>
+                <div class="kv"><span>Bộ lập kế hoạch</span><span>CuRobo + MPlib</span></div>
+                <div class="kv"><span>Thời gian chạy tối đa</span><span id="adv-timeout">15 phút</span></div>
               </div>
             </details>
           </div>
@@ -259,18 +260,18 @@
 
         <section class="tab-panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" data-panel="status" tabindex="0" hidden>
           <div class="tab-section status-section" id="status-section">
-            <div class="section-head"><h3>Task status</h3><span class="badge state" id="status-badge">Idle</span></div>
+            <div class="section-head"><h3>Trạng thái tác vụ</h3><span class="badge state" id="status-badge">Đang chờ</span></div>
             <div class="progress" id="st-progress" hidden><div class="progress-bar" id="st-progress-bar"></div></div>
             <div class="status-grid">
-              <div class="kv"><span>Task</span><b id="st-task">—</b></div>
+              <div class="kv"><span>Tác vụ</span><b id="st-task">—</b></div>
               <div class="kv"><span>Robot</span><b id="st-robot">—</b></div>
-              <div class="kv"><span>Episode</span><b id="st-episode">—</b></div>
-              <div class="kv"><span>Frame</span><b id="st-frame">—</b></div>
-              <div class="kv"><span>Elapsed</span><b id="st-elapsed">—</b></div>
-              <div class="kv"><span>Live FPS</span><b id="st-fps">—</b></div>
-              <div class="kv"><span>Cameras</span><b id="st-cameras">—</b></div>
-              <div class="kv"><span>Recording</span><b id="st-recording">No</b></div>
-              <div class="kv"><span>Result</span><b id="st-result">—</b></div>
+              <div class="kv"><span>Lượt thực hiện</span><b id="st-episode">—</b></div>
+              <div class="kv"><span>Khung hình</span><b id="st-frame">—</b></div>
+              <div class="kv"><span>Thời gian</span><b id="st-elapsed">—</b></div>
+              <div class="kv"><span>FPS</span><b id="st-fps">—</b></div>
+              <div class="kv"><span>Camera</span><b id="st-cameras">—</b></div>
+              <div class="kv"><span>Ghi dữ liệu</span><b id="st-recording">Không</b></div>
+              <div class="kv"><span>Kết quả</span><b id="st-result">—</b></div>
             </div>
             <p class="status-message" id="st-message">Chưa có phiên chạy.</p>
             <p class="status-error" id="st-error" hidden></p>
@@ -279,20 +280,20 @@
 
         <section class="tab-panel logs-panel" id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" data-panel="logs" tabindex="0" hidden>
           <div class="log-toolbar">
-            <select id="log-level" class="select xs" title="Filter log level" aria-label="Filter log level">
-              <option value="all">All</option>
-              <option value="info">Info</option>
-              <option value="warn">Warning</option>
-              <option value="error">Error</option>
+            <select id="log-level" class="select xs" title="Lọc mức nhật ký" aria-label="Lọc mức nhật ký">
+              <option value="all">Tất cả</option>
+              <option value="info">Thông tin</option>
+              <option value="warn">Cảnh báo</option>
+              <option value="error">Lỗi</option>
             </select>
             <div class="log-toolbar-actions">
-              <button type="button" class="icon-btn sm active" id="log-autoscroll" aria-pressed="true" title="Auto-scroll on" aria-label="Auto-scroll"><svg class="icon"><use href="#i-arrow-down"/></svg></button>
-              <button type="button" class="icon-btn sm" id="log-pause" aria-pressed="false" title="Pause log display" aria-label="Pause log display"><svg class="icon"><use href="#i-pause"/></svg></button>
-              <button type="button" class="icon-btn sm" id="log-copy" title="Copy log" aria-label="Copy log"><svg class="icon"><use href="#i-copy"/></svg></button>
-              <button type="button" class="icon-btn sm" id="log-clear" title="Clear log" aria-label="Clear log"><svg class="icon"><use href="#i-x"/></svg></button>
+              <button type="button" class="icon-btn sm active" id="log-autoscroll" aria-pressed="true" title="Tự động cuộn" aria-label="Tự động cuộn"><svg class="icon"><use href="#i-arrow-down"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-pause" aria-pressed="false" title="Tạm dừng hiển thị nhật ký" aria-label="Tạm dừng hiển thị nhật ký"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-copy" title="Sao chép nhật ký" aria-label="Sao chép nhật ký"><svg class="icon"><use href="#i-copy"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-clear" title="Xóa nhật ký" aria-label="Xóa nhật ký"><svg class="icon"><use href="#i-x"/></svg></button>
             </div>
           </div>
-          <div class="log-body mono" id="log-body"><div class="log-empty">No log output yet.</div></div>
+          <div class="log-body mono" id="log-body"><div class="log-empty">Chưa có nhật ký.</div></div>
         </section>
 
         <section class="tab-panel episodes-panel" id="panel-episodes" role="tabpanel" aria-labelledby="tab-episodes" data-panel="episodes" tabindex="0" hidden>
@@ -300,35 +301,35 @@
             <div class="episodes-toolbar">
               <div class="search-box">
                 <svg class="icon"><use href="#i-search"/></svg>
-                <input id="history-search" placeholder="Search episodes…" aria-label="Search episodes">
+                <input id="history-search" placeholder="Tìm bản ghi…" aria-label="Tìm bản ghi">
               </div>
-              <span class="muted small" id="history-count">0 episodes</span>
+              <span class="muted small" id="history-count">0 lượt</span>
             </div>
             <div class="episodes-filters">
-              <select id="history-task" class="select xs" aria-label="Filter by task"><option value="">All tasks</option></select>
-              <select id="history-config" class="select xs" aria-label="Filter by robot">
-                <option value="">All robots</option>
-                <option value="single">Single arm</option>
-                <option value="dual">Dual arm</option>
+              <select id="history-task" class="select xs" aria-label="Lọc theo tác vụ"><option value="">Tất cả tác vụ</option></select>
+              <select id="history-config" class="select xs" aria-label="Lọc theo robot">
+                <option value="">Tất cả robot</option>
+                <option value="single">Một tay</option>
+                <option value="dual">Hai tay</option>
               </select>
-              <select id="history-sort" class="select xs" aria-label="Sort episodes">
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+              <select id="history-sort" class="select xs" aria-label="Sắp xếp bản ghi">
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
               </select>
             </div>
           </div>
           <div class="history-body" id="history-body">
-            <div class="history-empty">Loading episodes…</div>
+            <div class="history-empty">Đang tải lịch sử…</div>
           </div>
         </section>
       </div>
 
       <div class="sidebar-footer">
-        <div class="footer-status" id="footer-status"><span class="dot"></span><span id="footer-status-text">Ready</span></div>
-        <button class="btn primary block" id="run-btn" disabled>Run Task</button>
+        <div class="footer-status" id="footer-status"><span class="dot"></span><span id="footer-status-text">Sẵn sàng</span></div>
+        <button class="btn primary block" id="run-btn" disabled>Thực thi</button>
         <div class="footer-actions">
-          <button class="btn outline" id="reset-btn" title="Reset form and workspace (does not affect a running simulator)">Reset</button>
-          <button class="btn danger-outline" id="cancel-btn" disabled>Cancel</button>
+          <button class="btn outline" id="reset-btn" title="Đặt lại biểu mẫu và khu làm việc (không ảnh hưởng mô phỏng đang chạy)">Đặt lại</button>
+          <button class="btn danger-outline" id="cancel-btn" disabled>Dừng</button>
         </div>
       </div>
     </aside>
@@ -338,16 +339,16 @@
 <dialog class="dialog" id="settings-dialog">
   <form method="dialog">
     <header class="dialog-head">
-      <h2>Settings</h2>
-      <button class="icon-btn" value="close" aria-label="Close settings"><svg class="icon"><use href="#i-x"/></svg></button>
+      <h2>Cài đặt</h2>
+      <button class="icon-btn" value="close" aria-label="Đóng cài đặt"><svg class="icon"><use href="#i-x"/></svg></button>
     </header>
     <div class="dialog-body">
-      <div class="kv"><span>Data root</span><code id="set-data-root">—</code></div>
-      <div class="kv"><span>RoboTwin repo</span><code id="set-repo">—</code></div>
-      <div class="kv"><span>GPU minimum free</span><span id="set-gpu-min">—</span></div>
-      <div class="kv"><span>Execution policy</span><span>Scripted Expert (CuRobo)</span></div>
-      <div class="kv"><span>Service</span><code>systemctl --user status robotwin-video-web</code></div>
-      <p class="hint">SmolVLA chưa được cấu hình cho Panthera. Replay dùng các episode trong lịch sử, không phải policy học.</p>
+      <div class="kv"><span>Thư mục dữ liệu</span><code id="set-data-root">—</code></div>
+      <div class="kv"><span>Mã nguồn RoboTwin</span><code id="set-repo">—</code></div>
+      <div class="kv"><span>VRAM tối thiểu</span><span id="set-gpu-min">—</span></div>
+      <div class="kv"><span>Phương thức điều khiển</span><span>Điều khiển theo kịch bản (CuRobo)</span></div>
+      <div class="kv"><span>Dịch vụ</span><code>systemctl --user status robotwin-video-web</code></div>
+      <p class="hint">SmolVLA chưa được cấu hình cho Panthera. Phát lại dùng bản ghi trong lịch sử, không phải mô hình học.</p>
     </div>
   </form>
 </dialog>
@@ -355,8 +356,8 @@
 <dialog class="dialog joint-dialog" id="joint-dialog">
   <form method="dialog">
     <header class="dialog-head">
-      <h2>Joint telemetry table</h2>
-      <button class="icon-btn" value="close" aria-label="Close joint table"><svg class="icon"><use href="#i-x"/></svg></button>
+      <h2>Bảng dữ liệu khớp</h2>
+      <button class="icon-btn" value="close" aria-label="Đóng bảng dữ liệu khớp"><svg class="icon"><use href="#i-x"/></svg></button>
     </header>
     <div class="dialog-body joint-table-body">
       <div class="joint-table-wrap" id="joint-table-wrap"></div>

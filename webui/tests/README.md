@@ -1,66 +1,72 @@
-# Simulation test suite
+# Bộ kiểm thử simulation
 
 Bộ test chạy **simulation thật** qua API của RoboTwin Studio, tuần tự từng job,
-và kiểm tra cả kết quả API lẫn file collector ghi ra.
+và kiểm tra cả kết quả API lẫn file do collector ghi ra.
 
 ## Suite hiện có: `core`
 
-| Case | Prompt | Task | Arm |
+| Trường hợp | Câu lệnh | Tác vụ | Tay |
 | --- | --- | --- | --- |
-| `move_pillbottle_pad` | `gắp chai thuốc đặt lên tấm lót` | `move_pillbottle_pad` | single |
-| `place_a2b_right` | `chuyển vật sang bên phải` | `place_a2b_right` | single |
-| `open_microwave` | `mở lò vi sóng` | `open_microwave` | single |
-| `pick_dual_bottles` | `nhặt hai chai` | `pick_dual_bottles` | dual |
+| `move_pillbottle_pad` | `gắp lọ thuốc đặt lên tấm lót` | `move_pillbottle_pad` | một tay |
+| `place_a2b_right` | `chuyển vật sang bên phải` | `place_a2b_right` | một tay |
+| `open_microwave` | `mở lò vi sóng` | `open_microwave` | một tay |
+| `pick_dual_bottles` | `nhặt hai chai` | `pick_dual_bottles` | hai tay |
 
-Ngoài 4 case chạy sim, suite còn 8 **resolution check** (Việt + Anh) để kiểm tra
-prompt → task/config/arm trước khi chạy.
+Ngoài 4 trường hợp chạy sim, suite còn 8 **kiểm tra ánh xạ** (Việt + Anh) để
+xác nhận câu lệnh → task/config/tay trước khi chạy.
 
 ## Chạy
 
-```bash
-cd /home/aclab/blong/robotwin-web
+Từ thư mục gốc repository:
 
-# xem case
+```bash
+cd webui
+
+# xem danh sách trường hợp
 python3 tests/run_sim_tests.py --list
 
-# chỉ kiểm tra prompt mapping, không chạy sim
+# chỉ kiểm tra ánh xạ, không chạy sim
 python3 tests/run_sim_tests.py --suite core --resolve-only
 
-# chạy toàn bộ core suite
+# chạy toàn bộ suite core
 python3 tests/run_sim_tests.py --suite core
 
-# chạy một case, seed cố định
+# chạy một trường hợp với seed cố định
 python3 tests/run_sim_tests.py --suite core --case open_microwave --seed 0
 
-# đổi thời gian chờ / report
+# đổi thời gian chờ / thư mục report
 python3 tests/run_sim_tests.py --suite core --timeout 1200 --report-dir tests/reports/manual
 ```
 
 Yêu cầu:
 
-- Service `robotwin-video-web` đang chạy (mặc định `http://127.0.0.1:8800`).
-- Không có job khác đang chạy; runner chờ tối đa 60s rồi dừng (`--wait-idle`).
-- GPU preflight qua `/api/gpu` phải OK; có thể bỏ qua bằng `--allow-low-gpu`.
+- Web server Studio đang chạy tại `http://127.0.0.1:8800` (hoặc truyền `--base-url`).
+- Không có job khác đang chạy; runner chờ tối đa 60 giây rồi dừng (`--wait-idle`).
+- GPU preflight qua `/api/gpu` phải đạt; có thể bỏ qua bằng `--allow-low-gpu`,
+  nhưng job vẫn có thể bị backend từ chối nếu thiếu VRAM.
 
-Runner chạy tuần tự, không chạy song song vì simulator chỉ nhận một job.
+Runner chạy tuần tự vì simulator chỉ nhận một job tại một thời điểm.
 
 ## Kiểm tra gì
 
-Mỗi case:
+Mỗi trường hợp:
 
-1. Prompt resolve đúng `task`, `config`, `arm`.
+1. Câu lệnh resolve đúng `task`, `config`, `arm`.
 2. Job vào trạng thái `done`, không có `error`.
-3. `task`, `config`, `arm_mode` khớp expected.
-4. Có video cho đủ camera (`head` + `wrist` hoặc `left_wrist`/`right_wrist`).
+3. `task`, `config`, `arm_mode` khớp giá trị mong đợi.
+4. Có video cho đủ camera (`head` + `wrist`, hoặc `left_wrist`/`right_wrist`).
 5. Có instruction.
-6. Trong `run_root`:
+6. Trong `run_root` có:
    - `run.json`, `collection_manifest.json`
    - `data/episodeN.hdf5`
    - `video/episodeN*.mp4`
    - `instructions/episodeN.json`
    - `joint_samples.jsonl`
-7. Episode xuất hiện trong `/api/episodes` với `result=success`, đủ camera,
-   và có `joints_url`.
+7. Episode xuất hiện trong `/api/episodes` với `result=success`, đủ camera và
+   có `joints_url`.
+
+Lưu ý: tên khóa API, tên file và mã trạng thái `done`/`success` là dữ liệu kỹ
+thuật, không phải nội dung hiển thị trên giao diện.
 
 ## Report
 
@@ -70,12 +76,13 @@ Mỗi lần chạy sinh:
 tests/reports/<suite>-<timestamp>/
 ├── report.json
 ├── report.md
-└── jobs/<case>.json     # job payload cuối (để debug)
+└── jobs/<case>.json     # payload job cuối để debug
 ```
 
-Mã thoát: `0` tất cả pass, `1` có case fail, `2` setup fail (service/GPU/job đang chạy).
+Mã thoát: `0` tất cả pass, `1` có trường hợp fail, `2` setup fail
+(service/GPU/job đang chạy).
 
-## Thêm case
+## Thêm trường hợp
 
 Sửa `tests/suites/core.json` (hoặc tạo suite mới trong `tests/suites/`):
 
@@ -91,13 +98,15 @@ Sửa `tests/suites/core.json` (hoặc tạo suite mới trong `tests/suites/`):
 }
 ```
 
-`expected_cameras` phải khớp loại episode: single thường `["head", "wrist"]`,
-dual thường `["head", "left_wrist", "right_wrist"]`.
+`expected_cameras` phải khớp loại episode: một tay thường
+`["head", "wrist"]`, hai tay thường
+`["head", "left_wrist", "right_wrist"]`.
 
 ## Giới hạn
 
 - Đây là test **simulation + artifact**, không phải UI test (tab, log, replay).
-- Mỗi case chạy một episode thật nên suite core mất vài phút; thời gian phụ
-  thuộc seed/randomization và GPU đang chia sẻ.
+- Mỗi trường hợp chạy một episode thật nên suite core mất vài phút; thời gian
+  phụ thuộc seed/randomization và GPU đang chia sẻ.
+- Test ghi thêm episode vào `RoboTwin/data/prompt_lab/`; không tự xóa dữ liệu cũ.
 - Không sửa task, config hay backend; test chỉ đọc API và thư mục
   `data/prompt_lab/<job-id>`.

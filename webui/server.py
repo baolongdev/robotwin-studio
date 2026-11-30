@@ -198,7 +198,7 @@ def scan_episodes(root: Path) -> list[dict]:
                 "base": base,
                 "episode": int(match.group(1)) if match else None,
                 "task": task,
-                "task_display": prompt_catalog.display_name(task) if task else "Recording",
+                "task_display": prompt_catalog.display_name(task) if task else "Bản ghi",
                 "config": config,
                 "arm_mode": "single" if config.endswith("_panthera_single") else "dual",
                 "run_id": run_id,
@@ -354,16 +354,16 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_static(self, rel: str) -> None:
         rel = posixpath.normpath("/" + rel).lstrip("/")
         if not rel:
-            self._error(404, "not found")
+            self._error(404, "Không tìm thấy tài nguyên.")
             return
         path = STATIC_DIR / rel
         if not _is_within(path, STATIC_DIR) or not path.is_file():
-            self._error(404, "not found")
+            self._error(404, "Không tìm thấy tài nguyên.")
             return
         try:
             body = path.read_bytes()
         except OSError:
-            self._error(404, "not found")
+            self._error(404, "Không tìm thấy tài nguyên.")
             return
         ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
@@ -376,16 +376,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
-            raise ValueError("Content-Length không hợp lệ")
+            raise ValueError("Độ dài nội dung không hợp lệ")
         if length <= 0 or length > 64 * 1024:
-            raise ValueError("Body rỗng hoặc quá lớn")
+            raise ValueError("Nội dung yêu cầu rỗng hoặc quá lớn")
         raw = self.rfile.read(length)
         try:
             data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
-            raise ValueError("Body phải là JSON")
+            raise ValueError("Nội dung yêu cầu phải là JSON")
         if not isinstance(data, dict):
-            raise ValueError("Body phải là JSON object")
+            raise ValueError("Nội dung yêu cầu phải là JSON object")
         return data
 
     def _resolve(self, prefix: str) -> Path | None:
@@ -442,9 +442,9 @@ class Handler(BaseHTTPRequestHandler):
                     "policies": [
                         {
                             "id": "scripted",
-                            "label": "Scripted Expert",
+                            "label": "Điều khiển theo kịch bản",
                             "available": True,
-                            "reason": "CuRobo expert chạy theo task RoboTwin",
+                            "reason": "Bộ điều khiển CuRobo chạy theo tác vụ RoboTwin",
                         },
                         {
                             "id": "smolvla",
@@ -454,9 +454,9 @@ class Handler(BaseHTTPRequestHandler):
                         },
                         {
                             "id": "replay",
-                            "label": "Replay",
+                            "label": "Phát lại",
                             "available": True,
-                            "reason": "Phát lại episode trong lịch sử ở workspace",
+                            "reason": "Phát lại bản ghi trong lịch sử ở khu làm việc",
                         },
                     ],
                 }
@@ -501,7 +501,7 @@ class Handler(BaseHTTPRequestHandler):
         if job_match:
             job = self._runner().get(job_match.group(1))
             if job is None:
-                self._send_json({"error": "job không tồn tại"}, code=404)
+                self._send_json({"error": "Không tìm thấy phiên chạy."}, code=404)
                 return
             self._send_json(job.to_dict())
             return
@@ -541,7 +541,7 @@ class Handler(BaseHTTPRequestHandler):
         if live_match:
             job_id, camera, ext = live_match.groups()
             if self._runner().get(job_id) is None:
-                self._error(404, "job không tồn tại")
+                self._error(404, "Không tìm thấy phiên chạy.")
                 return
             if ext == "jpg":
                 self._serve_live_frame(job_id, camera)
@@ -551,16 +551,16 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/thumb/"):
             video = self._resolve("/thumb/")
             if video is None:
-                self._error(404, "not found")
+                self._error(404, "Không tìm thấy tài nguyên.")
                 return
             thumb = thumbnail_for(video)
             if thumb is None:
-                self._error(404, "no thumbnail")
+                self._error(404, "Không có ảnh thu nhỏ.")
                 return
             try:
                 data = thumb.read_bytes()
             except OSError:
-                self._error(404, "no thumbnail")
+                self._error(404, "Không có ảnh thu nhỏ.")
                 return
             self._send_headers(
                 200,
@@ -573,22 +573,22 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/media/"):
             video = self._resolve("/media/")
             if video is None:
-                self._error(404, "not found")
+                self._error(404, "Không tìm thấy tài nguyên.")
                 return
             self._serve_media(video)
             return
-        self._error(404, "not found")
+        self._error(404, "Không tìm thấy tài nguyên.")
 
     def do_HEAD(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
         if path.startswith("/media/"):
             video = self._resolve("/media/")
             if video is None:
-                self._error(404, "not found")
+                self._error(404, "Không tìm thấy tài nguyên.")
                 return
             self._serve_media(video, head_only=True)
             return
-        self._error(404, "not found")
+        self._error(404, "Không tìm thấy tài nguyên.")
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
@@ -643,25 +643,25 @@ class Handler(BaseHTTPRequestHandler):
             if cancel_match:
                 job = self._runner().cancel(cancel_match.group(1))
                 if job is None:
-                    self._send_json({"error": "job không tồn tại"}, code=404)
+                    self._send_json({"error": "Không tìm thấy phiên chạy."}, code=404)
                     return
                 self._send_json({"job": job.to_dict()})
                 return
-            self._error(404, "not found")
+            self._error(404, "Không tìm thấy tài nguyên.")
         except ValueError as exc:
             self._send_json({"error": str(exc)}, code=400)
         except Exception as exc:  # pragma: no cover - defensive
-            self._send_json({"error": f"lỗi server: {exc}"}, code=500)
+            self._send_json({"error": f"Lỗi máy chủ: {exc}"}, code=500)
 
     def _serve_live_frame(self, job_id: str, camera: str) -> None:
         path = self._runner().live_path(job_id, camera)
         if path is None:
-            self._error(404, "chưa có khung hình")
+            self._error(404, "Chưa có khung hình camera.")
             return
         try:
             data = path.read_bytes()
         except OSError:
-            self._error(404, "chưa có khung hình")
+            self._error(404, "Chưa có khung hình camera.")
             return
         self._send_headers(
             200, "image/jpeg", len(data), Cache_Control="no-store", Pragma="no-cache"
@@ -709,7 +709,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = path.stat().st_size
         except OSError:
-            self._error(404, "not found")
+            self._error(404, "Không tìm thấy tài nguyên.")
             return
         ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         start, end = 0, size - 1
@@ -793,7 +793,7 @@ def main() -> None:
     parser.add_argument(
         "--repo",
         default=os.environ.get("ROBOTWIN_REPO", DEFAULT_REPO_DIR),
-        help="RoboTwin code directory (for prompt tasks)",
+        help="Thư mục mã nguồn RoboTwin (cho prompt lab)",
     )
     args = parser.parse_args()
 
