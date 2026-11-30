@@ -8,9 +8,10 @@ dùng HTML/CSS/JavaScript thuần; backend Python chỉ dùng thư viện chuẩ
 “Thiết kế hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc
 tự do dựa trên thị giác và ngôn ngữ”.
 
-> **Phạm vi hiện tại:** giao diện sử dụng ánh xạ câu lệnh theo từ khóa, chính
-> sách chuyên gia theo kịch bản của RoboTwin và CuRobo/MPlib. Các thành phần
-> Vision–Language–Action và chính sách học được trình bày trong hướng phát triển.
+> **Phạm vi hiện tại:** giao diện sử dụng Keyword-based Task Mapping, Scripted
+> Expert Policy của RoboTwin và Motion Planning với CuRobo/MPlib. Các thành
+> phần Vision-Language-Action (VLA) và chính sách học được trình bày trong
+> hướng phát triển.
 
 ## 1. Giao diện
 
@@ -18,7 +19,7 @@ Bố cục gồm:
 
 - Header hiển thị trạng thái kết nối, trạng thái mô phỏng, GPU/VRAM và nút Cài đặt.
 - Dải thống kê: Trạng thái, Lượt chạy, Khung hình, Thời gian, FPS, Camera.
-- Workspace bên trái: camera và biểu đồ dữ liệu khớp luôn hiển thị cạnh nhau.
+- Workspace bên trái: camera và biểu đồ Joint Telemetry luôn hiển thị cạnh nhau.
 - Task Control bên phải: 5 tab cố định và footer luôn hiển thị.
 - Không có cuộn toàn trang; mỗi vùng có vùng cuộn riêng.
 
@@ -28,7 +29,7 @@ Bố cục gồm:
   `Camera cổ tay phải` cho hai tay.
 - Task hai tay hiển thị đủ 3 tile camera ngay từ giai đoạn khởi động; camera
   chưa có khung hình hiển thị “Đang chờ khung hình…”.
-- Khi lượt thực thi kết thúc, tile chuyển sang ảnh cuối (JPEG) và trạng thái “Đã kết thúc”,
+- Khi Episode kết thúc, tile chuyển sang ảnh cuối (JPEG) và trạng thái “Đã kết thúc”,
   không để box trống.
 - Nút trên mỗi tile: chụp ảnh và toàn màn hình.
 - Bố cục camera: một camera, chính + phụ, chia đôi, dạng lưới, hình trong hình.
@@ -47,10 +48,10 @@ Bố cục gồm:
 | Tab | Nội dung |
 | --- | --- |
 | **Tác vụ** | Môi trường, cấu hình robot, câu lệnh điều khiển, gợi ý, phương thức điều khiển |
-| **Cấu hình** | Seed ngẫu nhiên, số lượt thực hiện, ngẫu nhiên hóa môi trường, thông tin ghi dữ liệu, cấu hình nâng cao |
+| **Cấu hình** | Seed ngẫu nhiên, số Episode, Domain Randomization, thông tin ghi dữ liệu, cấu hình nâng cao |
 | **Trạng thái** | Tác vụ, robot, lượt, khung hình, thời gian, FPS, camera, ghi dữ liệu, kết quả và lỗi |
 | **Nhật ký** | Nhật ký thực thi; lọc Thông tin/Cảnh báo/Lỗi; tự động cuộn; tạm dừng; sao chép; xóa |
-| **Lịch sử** | Tìm kiếm, lọc tác vụ/robot, sắp xếp, nhóm theo phiên chạy, phát lại, dữ liệu khớp, tải video |
+| **Lịch sử** | Tìm kiếm, lọc tác vụ/robot, sắp xếp, nhóm theo phiên chạy, phát lại, Joint Telemetry, tải video |
 
 Footer cố định gồm trạng thái, **Thực thi**, **Đặt lại**, **Dừng**. Trạng thái
 được backend trả về thật; không tạo trạng thái giả trên giao diện.
@@ -75,8 +76,8 @@ Phạm vi điều khiển bằng câu lệnh:
 
 - Ánh xạ câu lệnh tới một trong 50 tác vụ có sẵn; lớp này không phải VLA và
   không hiểu điều kiện không gian tự do như “đặt lệch sang bên phải tấm lót”.
-- Chuyển động do chính sách chuyên gia theo kịch bản của tác vụ quyết định;
-  cùng một tác vụ dùng cùng logic expert.
+- Chuyển động do Scripted Expert Policy của tác vụ quyết định; cùng một tác vụ
+  dùng cùng logic expert.
 - Hành vi mới cần task/expert variant hoặc policy huấn luyện; chỉ đổi câu lệnh
   không tạo ra hành vi mới.
 - SmolVLA và Phát lại trong ô Phương thức điều khiển chưa được cấu hình làm
@@ -111,7 +112,7 @@ Không hardcode IP nội bộ trong tài liệu công khai.
 | `GET /api/gpu` | Dung lượng và mức dùng GPU |
 | `GET /api/live/<id>/<cam>.jpg` | Khung hình mới nhất |
 | `GET /api/live/<id>/<cam>.mjpg` | Stream MJPEG |
-| `GET /api/live/<id>/joints` | Mẫu dữ liệu khớp |
+| `GET /api/live/<id>/joints` | Mẫu Joint Telemetry |
 | `GET /api/run-joints/<run-id>` | Dữ liệu khớp đã lưu |
 | `GET /media/<path>` | Video (hỗ trợ Range) |
 | `GET /thumb/<path>` | Ảnh thu nhỏ |
@@ -208,8 +209,7 @@ Chi tiết: [`tests/README.md`](tests/README.md).
 
 ## 8. Giới hạn kỹ thuật
 
-- Chỉ một lượt thực thi tại một thời điểm; GPU cần tối thiểu 4096 MiB VRAM
-  trống.
+- Chỉ một Episode tại một thời điểm; GPU cần tối thiểu 4096 MiB VRAM trống.
 - Chính sách chuyên gia theo kịch bản/CuRobo là baseline; chính sách VLA huấn
   luyện thuộc hướng phát triển.
 - Camera dùng để giám sát và lưu dữ liệu, chưa tham gia vào learned policy.

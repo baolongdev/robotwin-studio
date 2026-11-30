@@ -17,7 +17,7 @@ upstream; không tự ý nâng cấp dependency khi chưa kiểm chứng.
 - Conda hoặc Miniconda.
 - Dung lượng trống cho asset RoboTwin, môi trường Conda và dữ liệu ghi ra.
 - Nên có ít nhất 8 GB VRAM; Studio preflight yêu cầu tối thiểu 4096 MiB trống
-  trước khi bắt đầu một job.
+  trước khi bắt đầu một Episode.
 
 Kiểm tra nhanh:
 
@@ -190,7 +190,7 @@ test -d assets/embodiments/panthera-6dof/meshes
 
 ## 5. Kiểm chứng simulator
 
-### 5.1. Thu thập một episode
+### 5.1. Thu thập một Episode
 
 Từ thư mục `RoboTwin/`:
 
@@ -212,14 +212,14 @@ python -u script/collect_data.py \
 Dữ liệu nằm trong `data/<task>/<config>/`. Với prompt lab, dữ liệu nằm trong
 `data/prompt_lab/<run-id>/`.
 
-### 5.2. Phát lại một episode
+### 5.2. Phát lại một Episode
 
 ```bash
 python script/replay_data.py \
   data/move_pillbottle_pad/move_pillbottle_pad_panthera_single/data/episode0.hdf5
 ```
 
-Giữ HDF5, `_traj_data/episodeN.pkl` và `seed.txt` cùng episode khi phát lại.
+Giữ HDF5, `_traj_data/episodeN.pkl` và `seed.txt` cùng Episode khi phát lại.
 
 ## 6. Khởi động RoboTwin Studio WebUI
 
@@ -266,8 +266,8 @@ python3 tests/run_sim_tests.py --suite core --resolve-only
 python3 tests/run_sim_tests.py --suite core
 ```
 
-Bộ core chạy 4 môi trường và kiểm tra video, HDF5, instruction, dữ liệu khớp,
-episode API. Test ghi thêm dữ liệu vào `RoboTwin/data/prompt_lab/`; xem
+Bộ core chạy 4 môi trường và kiểm tra video, HDF5, instruction, Joint Telemetry,
+Episode API. Test ghi thêm dữ liệu vào `RoboTwin/data/prompt_lab/`; xem
 [`../webui/tests/README.md`](../webui/tests/README.md).
 
 ## 8. Sự cố thường gặp
@@ -305,7 +305,7 @@ với OpenCV 5, gỡ bản OpenCV sai thay vì nâng numpy.
 
 ### GPU đang được chia sẻ
 
-Studio từ chối job nếu còn dưới 4096 MiB VRAM. Đây là bảo vệ để tránh khởi tạo
+Studio từ chối Episode nếu còn dưới 4096 MiB VRAM. Đây là bảo vệ để tránh khởi tạo
 planner dở dang; đợi GPU trống rồi chạy lại.
 
 ## 9. Ghi công
