@@ -68,14 +68,15 @@ sát, thu thập dữ liệu thực nghiệm và tự động hóa quy trình ki
 1. [Mục tiêu và phạm vi nghiên cứu](#1-mục-tiêu-và-phạm-vi-nghiên-cứu)
 2. [Kiến trúc hệ thống](#2-kiến-trúc-hệ-thống)
 3. [Các thành phần chức năng](#3-các-thành-phần-chức-năng)
-4. [Kịch bản thực nghiệm](#4-kịch-bản-thực-nghiệm)
-5. [Thiết lập và vận hành hệ thống](#5-thiết-lập-và-vận-hành-hệ-thống)
-6. [Tổ chức mã nguồn](#6-tổ-chức-mã-nguồn)
-7. [Phương pháp kiểm thử và đánh giá](#7-phương-pháp-kiểm-thử-và-đánh-giá)
-8. [Định hướng nghiên cứu và phát triển](#8-định-hướng-nghiên-cứu-và-phát-triển)
-9. [Tài liệu tham khảo](#9-tài-liệu-tham-khảo)
-10. [Bản quyền và giấy phép phần mềm](#10-bản-quyền-và-giấy-phép-phần-mềm)
-11. [Phụ lục: Thuật ngữ chuyên ngành](#phụ-lục-thuật-ngữ-chuyên-ngành)
+4. [Đóng góp kỹ thuật của nhóm nghiên cứu (Technical Contributions)](#4-đóng-góp-kỹ-thuật-của-nhóm-nghiên-cứu-technical-contributions)
+5. [Kịch bản thực nghiệm](#5-kịch-bản-thực-nghiệm)
+6. [Thiết lập và vận hành hệ thống](#6-thiết-lập-và-vận-hành-hệ-thống)
+7. [Tổ chức mã nguồn](#7-tổ-chức-mã-nguồn)
+8. [Phương pháp kiểm thử và đánh giá](#8-phương-pháp-kiểm-thử-và-đánh-giá)
+9. [Định hướng nghiên cứu và phát triển](#9-định-hướng-nghiên-cứu-và-phát-triển)
+10. [Tài liệu tham khảo](#10-tài-liệu-tham-khảo)
+11. [Bản quyền và giấy phép phần mềm](#11-bản-quyền-và-giấy-phép-phần-mềm)
+12. [Phụ lục: Thuật ngữ chuyên ngành](#phụ-lục-thuật-ngữ-chuyên-ngành)
 
 ## 1. Mục tiêu và phạm vi nghiên cứu
 
@@ -225,7 +226,7 @@ Demonstration được dùng cho nghiên cứu Robot Learning.
 - Repository giữ scaffold chuyển đổi dữ liệu và huấn luyện policy kế thừa từ
   RoboTwin để phục vụ các giai đoạn tiếp theo.
 - Việc huấn luyện, Fine-tuning và tích hợp Vision-Language-Action (VLA) được
-  trình bày trong mục 8.
+  trình bày trong mục 9.
 
 ### 3.5. Kiểm thử tự động
 
@@ -234,7 +235,199 @@ Demonstration được dùng cho nghiên cứu Robot Learning.
   Joint Telemetry và API Episode.
 - Báo cáo được sinh tự động sau mỗi lần chạy.
 
-## 4. Kịch bản thực nghiệm
+## 4. Đóng góp kỹ thuật của nhóm nghiên cứu (Technical Contributions)
+
+Ngoài việc sử dụng RoboTwin 2.0 để chạy các tác vụ có sẵn, nhóm phát triển một
+lớp phần mềm tích hợp nhằm điều phối, giám sát và đánh giá quá trình thực thi.
+Bảng dưới đây tổng hợp các hạng mục chính và mã nguồn tương ứng trong `webui/`.
+
+| STT | Hạng mục phát triển | Đóng góp của nhóm | Mã nguồn |
+| --- | --- | --- | --- |
+| 01 | Natural Language Interface | Xử lý câu lệnh tiếng Việt và tiếng Anh | [`prompt_catalog.py`](webui/prompt_catalog.py) |
+| 02 | Task Mapping Engine | Xây dựng thuật toán tính điểm và lựa chọn tác vụ | [`prompt_catalog.py`](webui/prompt_catalog.py) |
+| 03 | Dynamic Task Registry | Tự động nhận diện tác vụ và cấu hình robot tương thích | [`prompt_catalog.py`](webui/prompt_catalog.py) |
+| 04 | Simulation Orchestration | Điều phối tiến trình mô phỏng và quản lý vòng đời thực thi | [`prompt_api.py`](webui/prompt_api.py), [`prompt_collect.py`](webui/prompt_collect.py) |
+| 05 | REST API | Xây dựng lớp giao tiếp giữa WebUI và RoboTwin | [`server.py`](webui/server.py) |
+| 06 | GPU Resource Monitoring | Giám sát tài nguyên GPU và VRAM | [`server.py`](webui/server.py) |
+| 07 | Real-time Camera Streaming | Tích hợp truyền hình ảnh từ nhiều camera | [`prompt_collect.py`](webui/prompt_collect.py), [`server.py`](webui/server.py) |
+| 08 | Joint Telemetry | Thu thập và trực quan hóa trạng thái khớp | [`prompt_collect.py`](webui/prompt_collect.py), [`static/app.js`](webui/static/app.js) |
+| 09 | Multi-camera Replay | Phát lại bản ghi từ nhiều góc quan sát | [`static/app.js`](webui/static/app.js), [`server.py`](webui/server.py) |
+| 10 | Experiment Management | Quản lý phiên thực nghiệm, seed và dữ liệu đầu ra | [`prompt_api.py`](webui/prompt_api.py), [`prompt_collect.py`](webui/prompt_collect.py) |
+| 11 | Automated Testing | Xây dựng quy trình kiểm thử tự động qua API | [`tests/run_sim_tests.py`](webui/tests/run_sim_tests.py) |
+| 12 | Web-based Control Studio | Phát triển giao diện điều khiển và giám sát tập trung | [`static/index.html`](webui/static/index.html), [`static/app.js`](webui/static/app.js) |
+
+### 4.1. Phạm vi phát triển và tích hợp
+
+```mermaid
+flowchart TB
+    subgraph APP["Lớp ứng dụng do nhóm phát triển"]
+        UI["Web-based Control Studio<br/>Camera · Prompt · Configuration · Telemetry · History"]
+        TM["Task Mapping Engine"]
+        TR["Dynamic Task Registry"]
+        API["REST API"]
+        SO["Simulation Orchestration"]
+        CS["Camera Streaming"]
+        JT["Joint Telemetry"]
+        EM["Experiment Management"]
+        AT["Automated Testing"]
+        UI --> TM --> TR --> API --> SO
+        SO --> CS
+        SO --> JT
+        SO --> EM
+        SO --> AT
+    end
+    subgraph PLATFORM["Nền tảng mô phỏng và điều khiển"]
+        RT["RoboTwin 2.0"]
+        SEP["Scripted Expert Policy"]
+        MP["CuRobo / MPlib"]
+        SP["SAPIEN Physics"]
+        RT --> SEP --> MP --> SP
+    end
+    subgraph DATA["Dữ liệu thực nghiệm"]
+        D1["HDF5"]
+        D2["RGB Video"]
+        D3["JSON"]
+        D4["Trajectory"]
+        D5["Joint State"]
+        D1 --- D2 --- D3 --- D4 --- D5
+    end
+    SO --> RT
+    SP --> D1
+```
+
+Lớp ứng dụng do nhóm phát triển bao gồm giao diện điều khiển, Task Mapping
+Engine, Dynamic Task Registry, REST API, Simulation Orchestration, Camera
+Streaming, Joint Telemetry, Experiment Management và Automated Testing. Các
+thành phần này sử dụng nền tảng RoboTwin 2.0, Scripted Expert Policy,
+CuRobo/MPlib và SAPIEN Physics, đồng thời tổ chức dữ liệu thực nghiệm dưới
+dạng HDF5, RGB Video, JSON, Trajectory và Joint State.
+
+### 4.2. Natural Language Interface và Task Mapping Engine
+
+Natural Language Interface chuẩn hóa câu lệnh tiếng Việt có dấu/không dấu và
+tiếng Anh trước khi chuyển sang Task Mapping Engine. Engine tính điểm cho từng
+tác vụ trong Dynamic Task Registry và chọn tác vụ có điểm cao nhất.
+
+**Công thức (1). Hàm điểm lựa chọn tác vụ:**
+
+```text
+S(t, p) = 60 · I_t(p) + 1.5 · |W_p ∩ W_t| + Σ_{k ∈ K_t(p)} (8 + 2 · n_k)
+```
+
+| Ký hiệu | Ý nghĩa |
+| --- | --- |
+| `t` | Tác vụ cần đánh giá |
+| `p` | Câu lệnh đã chuẩn hóa |
+| `I_t(p)` | Điều kiện khớp tên tác vụ |
+| `W_p` | Tập từ trong câu lệnh |
+| `W_t` | Tập từ trong tên tác vụ |
+| `K_t(p)` | Các cụm từ khóa khớp |
+| `n_k` | Số từ trong cụm từ khóa |
+
+Trong đó `I_t(p)` bằng 1 nếu tên tác vụ xuất hiện trong câu lệnh đã chuẩn hóa và
+bằng 0 nếu ngược lại; `|W_p ∩ W_t|` là số token chung giữa câu lệnh và tên tác
+vụ. Hệ thống chọn tác vụ có điểm cao nhất và từ chối câu lệnh nếu điểm dưới 6.0.
+Các trọng số `60`, `1.5`, `8`, `2` và ngưỡng `6.0` được lấy trực tiếp từ hàm
+`_score()` và `resolve()` trong [`prompt_catalog.py`](webui/prompt_catalog.py).
+
+### 4.3. Simulation Orchestration và REST API
+
+Simulation Orchestration quản lý vòng đời một Episode: khởi tạo tiến trình,
+kiểm tra GPU/VRAM, tìm seed, chạy collector, theo dõi tiến trình, xử lý timeout
+và lỗi, cập nhật trạng thái và kết thúc. GPU preflight từ chối Episode nếu VRAM
+trống dưới ngưỡng (mặc định 4096 MiB); lỗi planner/VRAM được phát hiện sớm thay
+vì chờ timeout. Mỗi
+thời điểm chỉ một Episode được thực thi.
+
+REST API do [`server.py`](webui/server.py) cung cấp lớp giao tiếp giữa WebUI và
+RoboTwin:
+
+| Endpoint | Chức năng | Triển khai |
+| --- | --- | --- |
+| `GET /api/tasks` | Danh sách tác vụ, cấu hình và gợi ý | [`server.py`](webui/server.py) |
+| `GET /api/resolve?prompt=...` | Task Mapping từ câu lệnh | [`prompt_catalog.py`](webui/prompt_catalog.py) |
+| `POST /api/prompt` | Khởi tạo một Episode | [`prompt_api.py`](webui/prompt_api.py) |
+| `GET /api/job/current` | Trạng thái Episode hiện tại hoặc gần nhất | [`server.py`](webui/server.py) |
+| `GET /api/gpu` | Dung lượng và mức sử dụng GPU/VRAM | [`server.py`](webui/server.py) |
+| `GET /api/episodes` | Episode History và dữ liệu đầu ra | [`server.py`](webui/server.py) |
+
+### 4.4. Real-time Camera Streaming và Joint Telemetry
+
+Camera Streaming được tích hợp qua runtime hook trong
+[`prompt_collect.py`](webui/prompt_collect.py): hook lấy khung hình RGB từ
+simulator; lớp server phục vụ ảnh JPEG và luồng MJPEG qua HTTP. Giao diện hiển
+thị camera chính và camera cổ tay; cấu hình hai tay có thêm camera cổ tay trái
+và phải.
+
+Joint Telemetry ghi timestamp, trạng thái khớp J1–J6 và trạng thái Gripper
+trong quá trình thực thi. Dữ liệu được hiển thị theo thời gian thực và lưu vào
+`joint_samples.jsonl` để tái hiện sau khi Episode kết thúc.
+
+### 4.5. Web-based Control Studio và Multi-camera Replay
+
+Web-based Control Studio tổ chức giao diện thành năm tab cố định: Tác vụ, Cấu
+hình, Trạng thái, Nhật ký và Lịch sử. Người dùng chọn camera, nhập câu lệnh,
+thiết lập seed và theo dõi camera, Joint Telemetry, trạng thái và nhật ký trong
+cùng một không gian làm việc.
+
+Multi-camera Replay phát lại đồng bộ video của tất cả camera trong một Episode,
+hiển thị Joint Telemetry tương ứng và cho phép tải video hoặc xuất CSV. Phần
+giao diện được triển khai trong [`static/index.html`](webui/static/index.html)
+và [`static/app.js`](webui/static/app.js).
+
+### 4.6. Experiment Management
+
+Mỗi lần thực thi được quản lý bằng Run ID và Episode ID. Experiment Management
+lưu seed, metadata, HDF5, trajectory, RGB video, instruction và Joint Telemetry
+theo cấu trúc:
+
+```text
+RoboTwin/data/prompt_lab/<run-id>/
+├── run.json
+├── joint_samples.jsonl
+└── <task>/<config>/
+    ├── data/episodeN.hdf5
+    ├── _traj_data/episodeN.pkl
+    ├── video/episodeN*.mp4
+    ├── instructions/episodeN.json
+    ├── scene_info.json
+    ├── seed.txt
+    └── collection_manifest.json
+```
+
+Cấu trúc này cho phép tái hiện Episode, đối chiếu seed và kiểm tra tính đầy đủ
+của dữ liệu thực nghiệm.
+
+### 4.7. Automated Testing và khả năng tái lập
+
+Bộ kiểm thử tự động định nghĩa **8 Resolution Tests** cho ánh xạ câu lệnh tiếng
+Việt và tiếng Anh, cùng **4 Simulation Test Cases** cho bốn môi trường core.
+Đây là số lượng trường hợp được định nghĩa trong bộ kiểm thử, không phải số
+lượng test đã PASS.
+
+Lần chạy gần nhất ngày 2026-11-30 ghi nhận 8/8 Resolution Tests và 4/4
+Simulation Test Cases đạt. Các trường hợp kiểm tra artifact gồm video, HDF5,
+instruction, trajectory, Joint Telemetry và Episode API. Runner hỗ trợ seed cố
+định, timeout, chờ GPU idle và report tự động, cho phép tái lập thực nghiệm.
+Mã nguồn tại [`tests/run_sim_tests.py`](webui/tests/run_sim_tests.py) và
+[`tests/suites/core.json`](webui/tests/suites/core.json).
+
+### 4.8. Phân định đóng góp và nền tảng công nghệ
+
+| Thành phần | Nguồn |
+| --- | --- |
+| RoboTwin 2.0, Scripted Expert Policy, Domain Randomization | Nền tảng upstream |
+| SAPIEN, CuRobo, MPlib, TOPP-RA | Thư viện upstream |
+| Panthera-HT assets và cấu hình tác vụ | Nền tảng upstream |
+| `prompt_catalog.py`, `prompt_api.py`, `prompt_collect.py`, `server.py` | Nhóm N07 phát triển |
+| `static/` (Control Studio, camera, Joint Telemetry, replay) | Nhóm N07 phát triển |
+| `tests/` (runner, suite core, report) | Nhóm N07 phát triển |
+
+Nhóm không nhận các thành phần simulator, Scripted Expert Policy hay thư viện
+Motion Planning của upstream là thành quả tự phát triển. Đóng góp của nhóm tập
+trung vào lớp tích hợp, điều phối, giám sát, kiểm thử và tài liệu tiếng Việt.
+
+## 5. Kịch bản thực nghiệm
 
 Bốn kịch bản đại diện cho các nhóm tác vụ trong danh mục được hỗ trợ:
 
@@ -265,7 +458,7 @@ Quy trình thực nghiệm:
    kiểm tra video, Joint Telemetry và tệp bản ghi.
 5. Thực thi bộ kiểm thử hồi quy để xác minh tính ổn định sau thay đổi.
 
-## 5. Thiết lập và vận hành hệ thống
+## 6. Thiết lập và vận hành hệ thống
 
 Quy trình thiết lập môi trường chi tiết tại
 [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
@@ -301,7 +494,7 @@ python3 tests/run_sim_tests.py --suite core
 Chi tiết API, camera, Joint Telemetry và kiểm thử:
 [`webui/README.md`](webui/README.md).
 
-## 6. Tổ chức mã nguồn
+## 7. Tổ chức mã nguồn
 
 ```text
 robotwin-studio/
@@ -331,9 +524,9 @@ robotwin-studio/
 - `webui/`: backend Python, giao diện web và bộ kiểm thử của RoboTwin Studio.
 - `docs/`: hướng dẫn thiết lập môi trường và tư liệu minh họa.
 
-## 7. Phương pháp kiểm thử và đánh giá
+## 8. Phương pháp kiểm thử và đánh giá
 
-### 7.1. Khung đánh giá đề xuất
+### 8.1. Khung đánh giá đề xuất
 
 | Nhóm đánh giá | Chỉ tiêu thực nghiệm |
 | --- | --- |
@@ -350,9 +543,9 @@ robotwin-studio/
 Các phép đo cần được thực hiện trên những kịch bản có cấu hình và seed được
 ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm.
 
-### 7.2. Kiểm thử đã triển khai
+### 8.2. Kiểm thử đã triển khai
 
-Bộ kiểm thử core chạy mô phỏng thật qua API trên 4 môi trường ở mục 4 và xác
+Bộ kiểm thử core chạy mô phỏng thật qua API trên 4 môi trường ở mục 5 và xác
 minh các chỉ số có thể đo trực tiếp trong phiên bản hiện tại:
 
 | Nhóm chỉ số | Nội dung xác minh |
@@ -372,7 +565,7 @@ Constraint Violation Rate và Recovery Rate chưa được đo trong phiên bả
 tại; đây là nội dung của khung đánh giá đề xuất và sẽ được triển khai khi các
 tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 
-## 8. Định hướng nghiên cứu và phát triển
+## 9. Định hướng nghiên cứu và phát triển
 
 - Xây dựng tầng Task Planning có cấu trúc và tham số hóa các ràng buộc không
   gian (trái/phải, trên/dưới, vị trí tương đối).
@@ -384,11 +577,11 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 - Mở rộng cấu hình hai tay sau khi hoàn thiện baseline một tay.
 - Bổ sung Safety Constraint Checking trước khi gửi lệnh điều khiển.
 - Nghiên cứu Sim-to-Real sau khi hoàn thiện mô phỏng và khung đánh giá.
-- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 7.1.
+- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 8.1.
 
-## 9. Tài liệu tham khảo
+## 10. Tài liệu tham khảo
 
-### 9.1. Công trình khoa học và giáo trình
+### 10.1. Công trình khoa học và giáo trình
 
 - Chen et al. (2026). *RoboTwin 2.0: A Scalable Data Generator and Benchmark
   with Strong Domain Randomization for Robust Bimanual Robotic Manipulation.*
@@ -405,7 +598,7 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
   Control.* Cambridge University Press.
   [Motion Planning chapter](https://www.cambridge.org/core/books/abs/modern-robotics/motion-planning/C0EECD7C0AE3BC6764214FBA87B8E601).
 
-### 9.2. Mã nguồn, tài liệu kỹ thuật và dữ liệu
+### 10.2. Mã nguồn, tài liệu kỹ thuật và dữ liệu
 
 - Mã nguồn triển khai Keyword-based Task Mapping:
   [`webui/prompt_catalog.py`](webui/prompt_catalog.py).
@@ -423,7 +616,7 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 - Cấu hình tác vụ và embodiment:
   [`RoboTwin/task_config/README.md`](RoboTwin/task_config/README.md).
 
-## 10. Bản quyền và giấy phép phần mềm
+## 11. Bản quyền và giấy phép phần mềm
 
 Bản quyền của RoboTwin 2.0, Panthera-HT_RoboTwin, HighTorque Robotics và các
 thư viện upstream thuộc về các tác giả và tổ chức tương ứng. Các thành phần này
