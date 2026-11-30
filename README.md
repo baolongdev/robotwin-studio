@@ -502,28 +502,31 @@ Bài toán này có chiều sâu hơn Pick-and-Place đơn lẻ vì cần nhiề
 động liên tiếp và kiểm chứng vị trí tương đối giữa các vật thể. Việc chỉ có
 cấu hình hai tay phản ánh phạm vi hỗ trợ hiện tại của tác vụ.
 
-### 5.3. Thực nghiệm Pick-and-Place với các cấu hình cảnh khác nhau
+### 5.3. Thực nghiệm điều khiển robot trong điều kiện khởi tạo ngẫu nhiên
+
+*Robotic Manipulation under Randomized Initial Conditions*
 
 Thực nghiệm khảo sát khả năng thực thi tác vụ Pick-and-Place khi vị trí ban
 đầu của vật thể và vị trí mục tiêu thay đổi.
 
-Hệ thống sử dụng cùng một câu lệnh ngôn ngữ tự nhiên và cấu hình robot
-Panthera-HT 6-DoF trên năm trường hợp với các Random Seed khác nhau. Scripted
-Expert Policy xác định trình tự thao tác, trong khi Motion Planner tính toán
-quỹ đạo chuyển động tương ứng với trạng thái của từng môi trường.
+Hệ thống cố định câu lệnh tác vụ và cấu hình robot Panthera-HT 6-DoF, sau đó
+thực hiện năm trường hợp với các Random Seed khác nhau. Scripted Expert Policy
+xác định trình tự thao tác; Motion Planner tính toán quỹ đạo chuyển động tương
+ứng với trạng thái của từng môi trường.
 
 Các vị trí khác nhau trong video đến từ seed và trạng thái mô phỏng, không
 phải tọa độ trích xuất từ hình ảnh.
 
 <p align="center">
-  <img src="docs/assets/demo-seeds.gif" alt="Cùng prompt gắp lọ thuốc với 5 seed khác nhau" width="720">
+  <img src="docs/assets/demo-seeds.gif" alt="Thực nghiệm điều khiển robot trong điều kiện khởi tạo ngẫu nhiên" width="720">
 </p>
 
 <p align="center">
-  <em>Cùng một prompt và cấu hình, 5 seed 0–4 làm thay đổi vị trí lọ thuốc và
-  tấm lót; video dựng từ các lần chạy mô phỏng trên nền tảng RoboTwin 2.0 /
-  Panthera-HT_RoboTwin, không phải số liệu đánh giá.</em><br>
-  <a href="docs/assets/demo-seeds.mp4">Video đầy đủ (MP4, 30 giây)</a>
+  <em>Experimental Demonstration: cố định câu lệnh tác vụ và cấu hình, 5
+  Random Seeds 0–4 làm thay đổi vị trí lọ thuốc và tấm lót; video dựng từ các
+  lần chạy mô phỏng trên nền tảng RoboTwin 2.0 / Panthera-HT_RoboTwin, không
+  phải số liệu đánh giá.</em><br>
+  <a href="docs/assets/demo-seeds.mp4">Video đầy đủ (MP4, 42 giây)</a>
 </p>
 
 #### Thiết lập thực nghiệm
@@ -535,7 +538,7 @@ phải tọa độ trích xuất từ hình ảnh.
 | Robot | Panthera-HT 6-DoF |
 | Configuration | Single-arm (`move_pillbottle_pad_panthera_single`) |
 | Random Seed | 0, 1, 2, 3, 4 |
-| Biến khảo sát | Vị trí vật thể và vị trí mục tiêu |
+| Biến khảo sát | Object Pose Randomization · Target Pose Randomization |
 | Control Policy | Scripted Expert Policy |
 | Motion Planning | CuRobo / MPlib |
 | Observation | Head Camera, Wrist Camera |
@@ -556,9 +559,9 @@ hướng khai thác dữ liệu, chưa phải kết quả huấn luyện mô hì
 Các kịch bản được lựa chọn nhằm khảo sát khả năng điều khiển robot trên những
 dạng thao tác có đặc điểm động học và ràng buộc vật lý khác nhau.
 
-**Pick-and-Place.** Gắp và di chuyển vật thể đến vị trí mục tiêu thông qua
-chuỗi thao tác Grasp, Lift, Transfer và Place. Đánh giá độ chính xác đặt vật
-và khả năng lập kế hoạch chuyển động.
+**Pick-and-Place Manipulation.** Gắp và di chuyển vật thể đến vị trí mục tiêu
+thông qua chuỗi thao tác Grasp, Lift, Transfer và Place. Đánh giá độ chính xác
+đặt vật và khả năng lập kế hoạch chuyển động.
 
 **Articulated Object Manipulation.** Tương tác với vật thể có khớp chuyển
 động, cụ thể là thao tác mở cửa lò vi sóng. Đánh giá chuyển động dưới ràng
@@ -572,28 +575,29 @@ Video dưới đây sử dụng dữ liệu thực tế từ repository của nh
 ảnh minh họa bên ngoài.
 
 <p align="center">
-  <img src="docs/assets/demo-tasks.gif" alt="Video các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai" width="640">
+  <img src="docs/assets/demo-tasks.gif" alt="Pick-and-Place Manipulation, Articulated Object Manipulation và Bimanual Manipulation" width="640">
 </p>
 
 <p align="center">
-  <em>Video thực tế: gắp lọ thuốc, mở lò vi sóng và gắp hai chai; dựng từ các
-  lần chạy mô phỏng của nhóm, không phải số liệu đánh giá.</em><br>
-  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+  <em>Video thực tế: Pick-and-Place Manipulation, Articulated Object
+  Manipulation và Bimanual Manipulation; dựng từ các lần chạy mô phỏng của
+  nhóm, không phải số liệu đánh giá.</em><br>
+  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 30 giây)</a>
 </p>
 
 #### Đặc tả các kịch bản thực nghiệm
 
 | Kịch bản | Phương pháp | Cấu hình | Tiêu chí kiểm chứng |
 | --- | --- | --- | --- |
-| Move Pill Bottle to Pad | Pick-and-Place | Single-arm | Sai lệch vị trí đặt vật |
-| Open Microwave | Articulated Manipulation | Single-arm | Góc mở cửa đạt ngưỡng |
+| Move Pill Bottle to Pad | Pick-and-Place Manipulation | Single-arm | Sai lệch vị trí đặt vật |
+| Open Microwave | Articulated Object Manipulation | Single-arm | Góc mở cửa đạt ngưỡng |
 | Pick Two Bottles | Bimanual Manipulation | Dual-arm | Vị trí và cao độ của hai vật thể |
 
 ### 5.5. Liên hệ giữa video thực nghiệm và Robot Learning
 
 ```mermaid
 flowchart TB
-    A["Robotic Manipulation Experiments<br/>Expert Policy · Motion Planning · Physics Simulation"]
+    A["Robotic Manipulation Experiments<br/>Scripted Expert Policy · Motion Planning · Physics Simulation"]
     B["Visual Observation<br/>RGB Camera"]
     C["Proprioception<br/>Joint & Gripper State"]
     D["Language Instruction<br/>Câu lệnh tác vụ"]
@@ -856,8 +860,8 @@ xuất và chưa được đo trong phiên bản hiện tại.
 | EX05 | Error Recovery | Khả năng phục hồi khi lập kế hoạch hoặc gắp vật thất bại | Tiêm lỗi planning/grasp; đo Recovery Rate |
 
 Các thực nghiệm EX01–EX05 là thiết kế đề xuất, chưa được triển khai hoặc chạy
-để xác nhận kết quả. Video tại mục 5.3 minh họa cùng một prompt với 5 seed
-khác nhau; đây là minh họa định tính cho EX02, chưa phải phép đo
+để xác nhận kết quả. Video tại mục 5.3 minh họa cố định câu lệnh tác vụ với 5
+Random Seeds khác nhau; đây là minh họa định tính cho EX02, chưa phải phép đo
 Generalization.
 
 ### 7.5. Kiểm thử dữ liệu và Learned Policy
