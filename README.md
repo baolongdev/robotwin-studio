@@ -502,7 +502,18 @@ Bài toán này có chiều sâu hơn Pick-and-Place đơn lẻ vì cần nhiề
 động liên tiếp và kiểm chứng vị trí tương đối giữa các vật thể. Việc chỉ có
 cấu hình hai tay phản ánh phạm vi hỗ trợ hiện tại của tác vụ.
 
-### 5.3. Cùng prompt, nhiều vị trí vật thể
+### 5.3. Thực nghiệm Pick-and-Place với các cấu hình cảnh khác nhau
+
+Thực nghiệm khảo sát khả năng thực thi tác vụ Pick-and-Place khi vị trí ban
+đầu của vật thể và vị trí mục tiêu thay đổi.
+
+Hệ thống sử dụng cùng một câu lệnh ngôn ngữ tự nhiên và cấu hình robot
+Panthera-HT 6-DoF trên năm trường hợp với các Random Seed khác nhau. Scripted
+Expert Policy xác định trình tự thao tác, trong khi Motion Planner tính toán
+quỹ đạo chuyển động tương ứng với trạng thái của từng môi trường.
+
+Các vị trí khác nhau trong video đến từ seed và trạng thái mô phỏng, không
+phải tọa độ trích xuất từ hình ảnh.
 
 <p align="center">
   <img src="docs/assets/demo-seeds.gif" alt="Cùng prompt gắp lọ thuốc với 5 seed khác nhau" width="720">
@@ -515,17 +526,100 @@ cấu hình hai tay phản ánh phạm vi hỗ trợ hiện tại của tác v�
   <a href="docs/assets/demo-seeds.mp4">Video đầy đủ (MP4, 30 giây)</a>
 </p>
 
-Năm Episode tương ứng với seed 0–4; mỗi Episode dùng cùng prompt
-`gắp lọ thuốc đặt lên tấm lót` và cấu hình
-`move_pillbottle_pad_panthera_single`, nhưng vị trí vật thể được sinh lại theo
-seed. Đây là minh họa cho tính đa dạng vị trí vật thể, không phải kết quả
-benchmark.
+#### Thiết lập thực nghiệm
 
-### 5.4. Video minh họa các kịch bản khác
+| Thông số | Thiết lập |
+| --- | --- |
+| Task | Move Pill Bottle to Pad (`move_pillbottle_pad`) |
+| Instruction | `gắp lọ thuốc đặt lên tấm lót` |
+| Robot | Panthera-HT 6-DoF |
+| Configuration | Single-arm (`move_pillbottle_pad_panthera_single`) |
+| Random Seed | 0, 1, 2, 3, 4 |
+| Biến khảo sát | Vị trí vật thể và vị trí mục tiêu |
+| Control Policy | Scripted Expert Policy |
+| Motion Planning | CuRobo / MPlib |
+| Observation | Head Camera, Wrist Camera |
+| Proprioception | Joint State, Gripper State |
 
-Video gồm các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai:
-[`docs/assets/demo.mp4`](docs/assets/demo.mp4). Video không bao gồm
-`stack_blocks_three`.
+#### Mục đích nghiên cứu
+
+Thực nghiệm cung cấp cơ sở khảo sát khả năng thích ứng của phương pháp điều
+khiển với các trạng thái khởi tạo khác nhau, đồng thời tạo ra các Expert
+Demonstration đa dạng về vị trí vật thể và chuyển động robot.
+
+Dữ liệu thu thập được sử dụng làm cơ sở xây dựng tập dữ liệu phục vụ Imitation
+Learning và Vision-Language-Action trong các nghiên cứu tiếp theo. Đây là định
+hướng khai thác dữ liệu, chưa phải kết quả huấn luyện mô hình.
+
+### 5.4. Thực nghiệm đa dạng tác vụ Robotic Manipulation
+
+Các kịch bản được lựa chọn nhằm khảo sát khả năng điều khiển robot trên những
+dạng thao tác có đặc điểm động học và ràng buộc vật lý khác nhau.
+
+**Pick-and-Place.** Gắp và di chuyển vật thể đến vị trí mục tiêu thông qua
+chuỗi thao tác Grasp, Lift, Transfer và Place. Đánh giá độ chính xác đặt vật
+và khả năng lập kế hoạch chuyển động.
+
+**Articulated Object Manipulation.** Tương tác với vật thể có khớp chuyển
+động, cụ thể là thao tác mở cửa lò vi sóng. Đánh giá chuyển động dưới ràng
+buộc cơ học của vật thể.
+
+**Bimanual Manipulation.** Phối hợp hai cánh tay robot để thực hiện thao tác
+gắp hai vật thể. Đánh giá phối hợp chuyển động và mở rộng không gian trạng
+thái robot.
+
+Video dưới đây sử dụng dữ liệu thực tế từ repository của nhóm, không dùng hình
+ảnh minh họa bên ngoài.
+
+<p align="center">
+  <img src="docs/assets/demo-tasks.gif" alt="Video các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai" width="640">
+</p>
+
+<p align="center">
+  <em>Video thực tế: gắp lọ thuốc, mở lò vi sóng và gắp hai chai; dựng từ các
+  lần chạy mô phỏng của nhóm, không phải số liệu đánh giá.</em><br>
+  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+</p>
+
+#### Đặc tả các kịch bản thực nghiệm
+
+| Kịch bản | Phương pháp | Cấu hình | Tiêu chí kiểm chứng |
+| --- | --- | --- | --- |
+| Move Pill Bottle to Pad | Pick-and-Place | Single-arm | Sai lệch vị trí đặt vật |
+| Open Microwave | Articulated Manipulation | Single-arm | Góc mở cửa đạt ngưỡng |
+| Pick Two Bottles | Bimanual Manipulation | Dual-arm | Vị trí và cao độ của hai vật thể |
+
+### 5.5. Liên hệ giữa video thực nghiệm và Robot Learning
+
+```mermaid
+flowchart TB
+    A["Robotic Manipulation Experiments<br/>Expert Policy · Motion Planning · Physics Simulation"]
+    B["Visual Observation<br/>RGB Camera"]
+    C["Proprioception<br/>Joint & Gripper State"]
+    D["Language Instruction<br/>Câu lệnh tác vụ"]
+    E["Expert Action<br/>Joint Target · Trajectory"]
+    F["Multimodal Dataset<br/>State–Action Alignment · Episode · Timestamp"]
+    G["Robot Learning<br/>ACT · Diffusion Policy · SmolVLA"]
+    H["Learned Policy Evaluation<br/>Task Success Rate · Generalization · Closed-loop Control"]
+    A --> B
+    A --> C
+    A --> D
+    A --> E
+    B --> F
+    C --> F
+    D --> F
+    E --> F
+    F --> G
+    G --> H
+    H -.-> A
+```
+
+Video không chỉ là minh chứng robot chạy được mà còn thể hiện quá trình sinh
+dữ liệu chuyển động phục vụ Robot Learning: quan sát thị giác, proprioception,
+instruction, Expert Action và Multimodal Dataset.
+
+Sơ đồ trên là định hướng khai thác dữ liệu; repository chưa huấn luyện ACT,
+Diffusion Policy hoặc SmolVLA và chưa có learned policy được đánh giá.
 
 ## 6. Thiết lập và vận hành hệ thống
 
