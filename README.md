@@ -45,15 +45,19 @@
 | 01 | Lê Bảo Long | 24520998 |
 | 02 | Phạm Duy Hưng | 24520619 |
 
-RoboTwin Studio là hệ thống mô phỏng và giám sát quá trình điều khiển cánh tay
-robot Panthera-HT sáu bậc tự do, phục vụ nghiên cứu các phương pháp điều khiển
-robot dựa trên ngôn ngữ và thị giác.
+## Tổng quan
 
-Hệ thống được phát triển trên nền tảng
-[RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwin) và
-[Panthera-HT_RoboTwin](https://github.com/HighTorque-Robotics/Panthera-HT_RoboTwin),
-tập trung vào điều phối tác vụ từ câu lệnh tự nhiên, tích hợp giao diện giám
-sát, thu thập dữ liệu thực nghiệm và tự động hóa quy trình kiểm thử.
+RoboTwin Studio là môi trường nghiên cứu điều khiển cánh tay Panthera-HT 6-DoF
+trong mô phỏng, hướng tới kiến trúc điều khiển phân tầng sử dụng ngôn ngữ và
+thị giác làm đầu vào. Hệ thống kế thừa RoboTwin 2.0, SAPIEN 3 và các thư viện
+Motion Planning; nhóm phát triển lớp điều phối ngôn ngữ, quy trình thực nghiệm,
+công cụ kiểm thử và giám sát.
+
+Trong phạm vi hiện tại, hành vi thao tác do Scripted Expert Policy của từng tác
+vụ quyết định. Visual Perception, Vision-Language-Action và phản hồi cấp tác vụ
+dựa trên hình ảnh là hướng nghiên cứu tiếp theo, chưa được tích hợp vào vòng
+điều khiển. Giao diện web trong `webui/` đóng vai trò công cụ hỗ trợ quan sát,
+điều khiển và tái hiện thực nghiệm.
 
 <p align="center">
   <img src="docs/assets/demo-poster.png" alt="Mô phỏng Panthera-HT 6-DoF trong RoboTwin Studio" width="720">
@@ -66,243 +70,231 @@ sát, thu thập dữ liệu thực nghiệm và tự động hóa quy trình ki
 ## Mục lục
 
 1. [Mục tiêu và phạm vi nghiên cứu](#1-mục-tiêu-và-phạm-vi-nghiên-cứu)
-2. [Kiến trúc hệ thống](#2-kiến-trúc-hệ-thống)
-3. [Các thành phần chức năng](#3-các-thành-phần-chức-năng)
-4. [Đóng góp kỹ thuật của nhóm nghiên cứu (Technical Contributions)](#4-đóng-góp-kỹ-thuật-của-nhóm-nghiên-cứu-technical-contributions)
-5. [Kịch bản thực nghiệm](#5-kịch-bản-thực-nghiệm)
+2. [Mô hình robot và cơ sở điều khiển](#2-mô-hình-robot-và-cơ-sở-điều-khiển)
+3. [Kiến trúc điều khiển phân tầng](#3-kiến-trúc-điều-khiển-phân-tầng)
+4. [Phương pháp triển khai và đóng góp kỹ thuật](#4-phương-pháp-triển-khai-và-đóng-góp-kỹ-thuật)
+5. [Kịch bản thao tác vật thể](#5-kịch-bản-thao-tác-vật-thể)
 6. [Thiết lập và vận hành hệ thống](#6-thiết-lập-và-vận-hành-hệ-thống)
-7. [Tổ chức mã nguồn](#7-tổ-chức-mã-nguồn)
-8. [Phương pháp kiểm thử và đánh giá](#8-phương-pháp-kiểm-thử-và-đánh-giá)
-9. [Định hướng nghiên cứu và phát triển](#9-định-hướng-nghiên-cứu-và-phát-triển)
-10. [Tài liệu tham khảo](#10-tài-liệu-tham-khảo)
-11. [Bản quyền và giấy phép phần mềm](#11-bản-quyền-và-giấy-phép-phần-mềm)
-12. [Phụ lục: Thuật ngữ chuyên ngành](#phụ-lục-thuật-ngữ-chuyên-ngành)
+7. [Đánh giá thực nghiệm](#7-đánh-giá-thực-nghiệm)
+8. [Định hướng nghiên cứu](#8-định-hướng-nghiên-cứu)
+9. [Tài liệu tham khảo](#9-tài-liệu-tham-khảo)
+10. [Bản quyền và giấy phép phần mềm](#10-bản-quyền-và-giấy-phép-phần-mềm)
+11. [Phụ lục: Thuật ngữ chuyên ngành](#phụ-lục-thuật-ngữ-chuyên-ngành)
 
 ## 1. Mục tiêu và phạm vi nghiên cứu
 
 ### 1.1. Mục tiêu
 
-- Xây dựng pipeline điều phối tác vụ từ câu lệnh ngôn ngữ tự nhiên tới lập kế
-  hoạch chuyển động, mô phỏng và thu thập dữ liệu thực nghiệm.
-- Cung cấp giao diện giám sát, tái hiện quá trình thực nghiệm và kiểm thử tái
-  lập được.
-- Tạo nền tảng dữ liệu cho nghiên cứu điều khiển phân tầng thị giác–ngôn ngữ.
-- Đánh giá dựa trên độ chính xác ánh xạ câu lệnh, mức độ hoàn thành tác vụ,
-  tính đầy đủ của dữ liệu, độ ổn định của giao diện và khả năng tái lập theo
-  seed.
+- Nghiên cứu kiến trúc điều khiển phân tầng cho cánh tay Panthera-HT 6-DoF,
+  trong đó ngôn ngữ tự nhiên xác định tác vụ và thị giác cung cấp thông tin vật
+  thể cho các tầng lập kế hoạch và thực thi.
+- Xây dựng pipeline từ câu lệnh → Task Planning → Motion Planning → thao tác
+  vật thể → kiểm chứng kết quả trong môi trường mô phỏng SAPIEN.
+- Đánh giá độ chính xác ánh xạ câu lệnh, khả năng hoàn thành tác vụ, tính đầy
+  đủ của dữ liệu và khả năng tái lập theo seed.
+- Tạo nền tảng Expert Demonstration phục vụ nghiên cứu Robot Learning và
+  Vision-Language-Action ở các giai đoạn tiếp theo.
 
 ### 1.2. Phạm vi
 
-- **Một cánh tay Panthera 6-DoF** là phạm vi nghiên cứu chính của Đồ án 1.
-- Cấu hình hai tay được kế thừa và hỗ trợ như khả năng mở rộng của nền tảng.
-- Danh mục 50 tác vụ RoboTwin là bộ tác vụ kế thừa; nhóm tập trung vào lớp giao
-  diện, điều phối câu lệnh, kiểm thử và tài liệu.
-- **Phương pháp triển khai:** Hệ thống sử dụng
-  [Keyword-based Task Mapping](webui/prompt_catalog.py) để xác định tác vụ từ
-  câu lệnh ngôn ngữ tự nhiên, kết hợp
-  [Scripted Expert Policy](https://proceedings.mlr.press/v306/chen26j.html) của
-  RoboTwin 2.0 và các thư viện
-  [Motion Planning](https://research.nvidia.com/index.php/publication/2023-05_curobo-parallelized-collision-free-robot-motion-generation)
-  gồm [CuRobo](https://github.com/NVlabs/curobo) và
-  [MPlib](https://github.com/haosulab/MPlib) để lập kế hoạch và thực thi
-  chuyển động trong môi trường mô phỏng
-  [SAPIEN](https://sapien-sim.github.io/docs/).
-- Các thành phần nhận thức thị giác học, Vision-Language-Action (VLA) và
-  Fine-tuning mô hình học máy thuộc định hướng nghiên cứu của đồ án.
+- **Một cánh tay Panthera 6-DoF** là phạm vi nghiên cứu chính; cấu hình hai tay
+  được kế thừa như khả năng mở rộng.
+- Trọng tâm là các bài toán thao tác vật thể: Pick-and-Place, Sequential
+  Manipulation, tương tác vật thể có khớp và phối hợp hai tay.
+- Baseline hiện tại sử dụng Keyword-based Task Mapping, Scripted Expert Policy
+  và Motion Planning với CuRobo/MPlib/TOPP-RA; chưa có Visual Perception học,
+  chưa có VLA được huấn luyện và chưa dùng camera trong vòng điều khiển.
+- 50 tác vụ RoboTwin là danh mục kế thừa; nhóm tập trung vào lớp điều phối,
+  quy trình thực nghiệm, kiểm thử và tài liệu.
+- Giao diện web là công cụ hỗ trợ thực nghiệm, không phải trọng tâm đóng góp
+  thuật toán Robotics.
 
-## 2. Kiến trúc hệ thống
+## 2. Mô hình robot và cơ sở điều khiển
 
-### 2.1. Kiến trúc triển khai
+### 2.1. Robot Modeling
 
-```mermaid
-flowchart LR
-    A["Câu lệnh ngôn ngữ tự nhiên"] --> B["Keyword-based<br/>Task Mapping"]
-    B --> C["Danh mục tác vụ"]
-    C --> D["Scripted Expert<br/>Policy"]
-    D --> E["Motion Planning<br/>CuRobo / MPlib / TOPP"]
-    E --> F["SAPIEN<br/>Physics Simulation"]
-    F --> G["Camera"]
-    F --> H["HDF5 &<br/>Joint Telemetry"]
-    G --> I["RoboTwin Studio"]
-    H --> I
-    I --> J["Video &<br/>Episode History"]
-```
+Panthera-HT là chuỗi động học nối tiếp 6-DoF gồm `base_link`, `link1`–`link6`
+và `tool_link`. Mô hình được mô tả bằng URDF/SRDF và cấu hình riêng cho
+SAPIEN, MPlib và CuRobo:
 
-Câu lệnh ngôn ngữ tự nhiên được chuẩn hóa và ánh xạ tới một tác vụ trong danh
-mục được hỗ trợ cùng cấu hình tay tương ứng. Scripted Expert Policy của tác vụ
-xác định trình tự thao tác; Motion Planning dùng CuRobo/MPlib/TOPP để tính
-chuyển động; SAPIEN thực thi Physics Simulation và sinh dữ liệu camera, HDF5,
-quỹ đạo cùng Joint Telemetry. RoboTwin Studio tiếp nhận dữ liệu để giám sát
-trực tiếp, tái hiện quá trình thực nghiệm và lưu trữ Episode History.
-
-#### Cơ sở phương pháp
-
-| Thành phần | Phương pháp | Vai trò | Trạng thái |
-| --- | --- | --- | --- |
-| Xử lý ngôn ngữ | [Keyword-based Task Mapping](webui/prompt_catalog.py) | Xác định tác vụ và cấu hình robot từ câu lệnh | Đã triển khai |
-| Điều phối tác vụ | [Scripted Expert Policy](https://proceedings.mlr.press/v306/chen26j.html) | Xác định trình tự các thao tác | Đã triển khai |
-| Lập kế hoạch chuyển động | [CuRobo](https://github.com/NVlabs/curobo), [MPlib](https://github.com/haosulab/MPlib) | Tính chuyển động và Collision Checking | Đã triển khai |
-| Tham số hóa quỹ đạo | [TOPP-RA](https://doi.org/10.1109/TRO.2018.2819195) | Time-optimal Path Parameterization theo ràng buộc chuyển động | Đã triển khai |
-| Mô phỏng | [SAPIEN](https://sapien-sim.github.io/docs/) | Physics Simulation và tương tác vật lý | Đã triển khai |
-| Đa dạng hóa dữ liệu | [Domain Randomization](https://proceedings.mlr.press/v306/chen26j.html) | Thay đổi điều kiện môi trường thực nghiệm | Đã triển khai |
-| Giám sát | [Joint Telemetry](webui/README.md) | Theo dõi trạng thái khớp và Gripper | Đã triển khai |
-| Thu thập dữ liệu | [Expert Demonstration](https://github.com/RoboTwin-Platform/RoboTwin) | Cung cấp dữ liệu phục vụ Robot Learning | Đã triển khai |
-| Hướng phát triển | [SmolVLA](https://arxiv.org/abs/2506.01844) | Dự đoán Action Chunk từ hình ảnh, ngôn ngữ và trạng thái robot | Định hướng |
-
-### 2.2. Kiến trúc điều khiển phân tầng đề xuất
-
-```mermaid
-flowchart LR
-    A["Language + Vision"] --> B["Instruction Understanding<br/>& Object Grounding"]
-    B --> C["Structured Task Command"]
-    C --> D["Task Planning<br/>FK / IK & Motion Planning"]
-    D --> E["Safety Constraint<br/>Checking"]
-    E --> F["Robot Control"]
-    F --> G["Feedback &<br/>Evaluation"]
-```
-
-Kiến trúc đề xuất phân tách quá trình nhận thức, lập kế hoạch và thực thi thành
-các tầng chức năng. Tầng nhận thức cung cấp biểu diễn tác vụ và thông tin vật
-thể; tầng Task Planning xác định trình tự tác vụ; tầng Motion Planning dùng
-[Forward Kinematics (FK) / Inverse Kinematics (IK)](https://www.cambridge.org/core/books/abs/modern-robotics/motion-planning/C0EECD7C0AE3BC6764214FBA87B8E601)
-để xác định chuyển động thỏa mãn ràng buộc động học và Safety Constraint
-Checking; tầng thực thi điều khiển
-robot và cung cấp phản hồi cho Closed-loop Control.
-
-Phiên bản hiện tại hiện thực Keyword-based Task Mapping, Scripted Expert Policy
-và Motion Planning. Các tầng perception học, Safety Constraint Checking dựa trên
-nhận thức và Recovery là nội dung nghiên cứu tiếp theo.
-
-## 3. Các thành phần chức năng
-
-### 3.1. Nền tảng mô phỏng và thu thập dữ liệu
-
-| Công nghệ | Vai trò |
+| Tệp | Vai trò |
 | --- | --- |
-| Panthera-HT | Mô hình cánh tay robot 6-DoF |
-| RoboTwin 2.0 | Môi trường mô phỏng, Expert Demonstration và Domain Randomization |
-| SAPIEN | Physics Simulation và tương tác vật lý |
-| CuRobo | Motion Planning và Collision Checking |
-| MPlib | Motion Planning trong không gian cấu hình |
-| TOPP | Time-optimal Path Parameterization (TOPP-RA) |
-| Python | Điều phối, xử lý dữ liệu và huấn luyện policy |
-| HTML, CSS, JavaScript | Giao diện điều khiển và giám sát |
-| HDF5, JSON, MP4 | Lưu trữ Episode, dữ liệu và video |
+| `panthera_6dof.urdf` | Link, joint, giới hạn khớp, khối lượng, quán tính, collision mesh và TCP |
+| `panthera_6dof.srdf` | Nhóm `arm`, nhóm `hand`, end-effector `eef` và các cặp self-collision được bỏ qua |
+| `config.yml` | Độ cứng/giảm chấn, homestate, gripper scale, planner và camera tĩnh |
+| `curobo.yml` | Collision sphere, self-collision, giới hạn không gian cấu hình và tham số gia tốc/jerk |
+| `collision_panthera.yml` | Mô hình collision sphere dùng cho kiểm tra va chạm |
 
-Nền tảng hỗ trợ Panthera 6-DoF một tay và hai tay; cấu hình một tay là phạm vi
-nghiên cứu chính. Danh mục 50 tác vụ RoboTwin được kế thừa, trong đó 32 tác vụ
-có cấu hình một tay theo tài liệu `RoboTwin/task_config/README.md`. Collector
-sinh HDF5, video camera, instruction, quỹ đạo và Joint Telemetry; đồng thời hỗ
-trợ Domain Randomization, tìm kiếm seed và fingerprint dữ liệu. Dữ liệu Expert
-Demonstration được dùng cho nghiên cứu Robot Learning.
+Giới hạn khớp được đọc trực tiếp từ URDF:
 
-### 3.2. Giao diện điều khiển và giám sát
-
-- Năm tab cố định: **Tác vụ**, **Cấu hình**, **Trạng thái**, **Nhật ký**,
-  **Lịch sử**.
-- Camera trực tiếp và tái hiện cho camera chính và camera cổ tay; cấu hình hai
-  tay hiển thị đủ hai camera cổ tay.
-- Biểu đồ J1–J6 và Gripper; dữ liệu Joint Telemetry, tooltip, bảng dữ liệu và
-  xuất CSV.
-- Thiết lập môi trường, cấu hình robot, seed, Domain Randomization và số
-  Episode.
-- Trạng thái, tiến độ, nhật ký và lỗi được cập nhật trực tiếp từ backend.
-- Episode History: tìm kiếm, lọc, sắp xếp, tái hiện video, Joint Telemetry và
-  tải bản ghi.
-- Giao diện tiếng Việt; giữ các thuật ngữ kỹ thuật như RoboTwin, SAPIEN,
-  CuRobo, MPlib, FPS, HDF5, J1–J6.
-
-### 3.3. Keyword-based Task Mapping
-
-- Chuẩn hóa tiếng Việt có dấu/không dấu và tiếng Anh.
-- Ánh xạ câu lệnh tới một trong 50 tác vụ và cấu hình tay phù hợp.
-- Trả về task/config/arm và căn cứ khớp để giao diện hiển thị.
-- Hành vi do Scripted Expert Policy quyết định; lớp điều phối không tạo chuyển
-  động mới.
-
-### 3.4. Mô hình và chính sách điều khiển
-
-- Baseline sử dụng Scripted Expert Policy của RoboTwin.
-- Repository giữ scaffold chuyển đổi dữ liệu và huấn luyện policy kế thừa từ
-  RoboTwin để phục vụ các giai đoạn tiếp theo.
-- Việc huấn luyện, Fine-tuning và tích hợp Vision-Language-Action (VLA) được
-  trình bày trong mục 9.
-
-### 3.5. Kiểm thử tự động
-
-- Bộ kiểm thử mô phỏng core trong `webui/tests/`.
-- Xác minh Task Mapping Accuracy, trạng thái Episode, video, HDF5, instruction,
-  Joint Telemetry và API Episode.
-- Báo cáo được sinh tự động sau mỗi lần chạy.
-
-## 4. Đóng góp kỹ thuật của nhóm nghiên cứu (Technical Contributions)
-
-Ngoài việc sử dụng RoboTwin 2.0 để chạy các tác vụ có sẵn, nhóm phát triển một
-lớp phần mềm tích hợp nhằm điều phối, giám sát và đánh giá quá trình thực thi.
-Bảng dưới đây tổng hợp các hạng mục chính và mã nguồn tương ứng trong `webui/`.
-
-| STT | Hạng mục phát triển | Đóng góp của nhóm | Mã nguồn |
+| Joint | Giới hạn (rad) | Effort (N·m) | Velocity (rad/s) |
 | --- | --- | --- | --- |
-| 01 | Natural Language Interface | Xử lý câu lệnh tiếng Việt và tiếng Anh | [`prompt_catalog.py`](webui/prompt_catalog.py) |
-| 02 | Task Mapping Engine | Xây dựng thuật toán tính điểm và lựa chọn tác vụ | [`prompt_catalog.py`](webui/prompt_catalog.py) |
-| 03 | Dynamic Task Registry | Tự động nhận diện tác vụ và cấu hình robot tương thích | [`prompt_catalog.py`](webui/prompt_catalog.py) |
-| 04 | Simulation Orchestration | Điều phối tiến trình mô phỏng và quản lý vòng đời thực thi | [`prompt_api.py`](webui/prompt_api.py), [`prompt_collect.py`](webui/prompt_collect.py) |
-| 05 | REST API | Xây dựng lớp giao tiếp giữa WebUI và RoboTwin | [`server.py`](webui/server.py) |
-| 06 | GPU Resource Monitoring | Giám sát tài nguyên GPU và VRAM | [`server.py`](webui/server.py) |
-| 07 | Real-time Camera Streaming | Tích hợp truyền hình ảnh từ nhiều camera | [`prompt_collect.py`](webui/prompt_collect.py), [`server.py`](webui/server.py) |
-| 08 | Joint Telemetry | Thu thập và trực quan hóa trạng thái khớp | [`prompt_collect.py`](webui/prompt_collect.py), [`static/app.js`](webui/static/app.js) |
-| 09 | Multi-camera Replay | Phát lại bản ghi từ nhiều góc quan sát | [`static/app.js`](webui/static/app.js), [`server.py`](webui/server.py) |
-| 10 | Experiment Management | Quản lý phiên thực nghiệm, seed và dữ liệu đầu ra | [`prompt_api.py`](webui/prompt_api.py), [`prompt_collect.py`](webui/prompt_collect.py) |
-| 11 | Automated Testing | Xây dựng quy trình kiểm thử tự động qua API | [`tests/run_sim_tests.py`](webui/tests/run_sim_tests.py) |
-| 12 | Web-based Control Studio | Phát triển giao diện điều khiển và giám sát tập trung | [`static/index.html`](webui/static/index.html), [`static/app.js`](webui/static/app.js) |
+| `joint1` | −2.4 … 2.4 | 21 | 4.2 |
+| `joint2` | 0.0 … 3.2 | 36 | 5.0 |
+| `joint3` | 0.0 … 4.0 | 36 | 5.0 |
+| `joint4` | −1.6 … 1.6 | 21 | 4.2 |
+| `joint5` | −1.7 … 1.7 | 10 | 3.7 |
+| `joint6` | −2.5 … 2.5 | 10 | 3.7 |
 
-### 4.1. Phạm vi phát triển và tích hợp
+Tay gắp dùng `gripper_L_joint` làm khớp chủ động và `gripper_R_joint` là khớp
+mimic với hệ số −1. Lệnh gripper được chuẩn hóa về [0, 1]; giá trị 1.0 tương
+ứng độ mở 40 mm theo `gripper_scale: [0.0, 0.04]`. `tool_joint` là khớp cố
+định tại TCP, và `ee_pose_source: child_link` xác định pose đích được lấy từ
+link con của tool frame.
+
+Cấu hình điều khiển dùng độ cứng 1000 và giảm chấn 200 cho cả khớp và gripper;
+self-collision của SAPIEN dùng chung bộ lọc với CuRobo. Mô hình Panthera-HT,
+URDF/SRDF và các thông số cơ học được kế thừa từ Panthera-HT_RoboTwin; nhóm sử
+dụng và tích hợp, không phải tác giả mô hình.
+
+### 2.2. Robot Kinematics
+
+Forward Kinematics xác định pose của End-effector từ vector khớp:
+
+```text
+T_ee(q) = T_base · T_1(q1) · T_2(q2) · ... · T_6(q6) · T_tool
+```
+
+Trong đó `q = [q1, ..., q6]` là góc khớp, `T_i(q_i)` là biến đổi đồng nhất của
+từng khớp, và `T_tool` là biến đổi cố định từ `link6` đến TCP. Các frame được
+sử dụng gồm world, base, tool và camera; phép biến đổi giữa chúng được biểu
+diễn bằng ma trận đồng nhất 4×4 và quaternion.
+
+Inverse Kinematics tìm cấu hình khớp đưa TCP đến pose đích:
+
+```text
+q* = argmin_q || log(T_ee(q)^(-1) · T_target) ||^2
+     subject to q_min <= q <= q_max
+                và cấu hình không va chạm
+```
+
+Bài toán IK có thể có nhiều nghiệm do cấu hình 6-DoF; planner sử dụng thêm
+ràng buộc va chạm, giới hạn khớp và null-space để chọn nghiệm phù hợp. Trong
+hệ thống hiện tại, FK/IK và kiểm tra va chạm do SAPIEN, MPlib và CuRobo cung
+cấp; nhóm cấu hình frame, grasp pose và target pose, không tự phát triển thuật
+toán IK.
+
+Grasp pose được xác định từ pose vật thể, hướng tiếp cận và khoảng lùi
+Pre-grasp. Với tác vụ đặt vật, `functional_point` của vật thể hoặc tấm lót xác
+định pose đích; phép biến đổi giữa tool frame và grasp frame được cấu hình
+theo hình học thực tế của Panthera.
+
+### 2.3. Motion Planning
+
+Pipeline Motion Planning gồm:
+
+```text
+Target pose
+  → Inverse Kinematics
+  → Collision Checking
+  → Trajectory Optimization / Time Parameterization
+  → Joint trajectory
+  → Low-level execution
+```
+
+| Thành phần | Vai trò trong hệ thống |
+| --- | --- |
+| CuRobo | Motion Planning song song trên GPU, kiểm tra collision sphere và self-collision |
+| MPlib | Motion Planning trong không gian cấu hình; cấu hình Panthera chọn `mplib_screw` |
+| TOPP-RA | Tham số hóa quỹ đạo theo thời gian với ràng buộc vận tốc và gia tốc |
+| SAPIEN | Mô phỏng động lực học, contact và thực thi quỹ đạo khớp |
+
+Cấu hình CuRobo khai báo `base_link`, `ee_link: tool_link`, danh sách collision
+link, self-collision ignore, collision sphere buffer 0.004 m, gia tốc tối đa
+2.0 và jerk tối đa 500. Cấu hình Panthera chọn `mplib_screw`; TOPP được gọi
+sau khi có đường đi trong không gian khớp để sinh quỹ đạo theo thời gian. Các
+thuật toán này thuộc upstream; đóng góp của nhóm là cấu hình, tích hợp và kiểm
+chứng pipeline.
+
+## 3. Kiến trúc điều khiển phân tầng
+
+### 3.1. Kiến trúc đề xuất
 
 ```mermaid
 flowchart TB
-    subgraph APP["Lớp ứng dụng do nhóm phát triển"]
-        UI["Web-based Control Studio<br/>Camera · Prompt · Configuration · Telemetry · History"]
-        TM["Task Mapping Engine"]
-        TR["Dynamic Task Registry"]
-        API["REST API"]
-        SO["Simulation Orchestration"]
-        CS["Camera Streaming"]
-        JT["Joint Telemetry"]
-        EM["Experiment Management"]
-        AT["Automated Testing"]
-        UI --> TM --> TR --> API --> SO
-        SO --> CS
-        SO --> JT
-        SO --> EM
-        SO --> AT
+    L["Language<br/>Câu lệnh tự nhiên"]
+    V["Vision<br/>Hình ảnh và vị trí vật thể"]
+    subgraph HL["High-level Control"]
+        LU["Language Understanding"]
+        VP["Visual Perception"]
+        TP["Task Planning"]
     end
-    subgraph PLATFORM["Nền tảng mô phỏng và điều khiển"]
-        RT["RoboTwin 2.0"]
-        SEP["Scripted Expert Policy"]
-        MP["CuRobo / MPlib"]
-        SP["SAPIEN Physics"]
-        RT --> SEP --> MP --> SP
+    subgraph MP["Motion Planning"]
+        GP["Grasp Pose"]
+        IK["Inverse Kinematics"]
+        CC["Collision Checking"]
+        TO["Trajectory Optimization"]
     end
-    subgraph DATA["Dữ liệu thực nghiệm"]
-        D1["HDF5"]
-        D2["RGB Video"]
-        D3["JSON"]
-        D4["Trajectory"]
-        D5["Joint State"]
-        D1 --- D2 --- D3 --- D4 --- D5
+    subgraph LL["Low-level Control"]
+        JP["Joint Position"]
+        GC["Gripper Control"]
+        TE["Trajectory Execution"]
     end
-    SO --> RT
-    SP --> D1
+    subgraph RM["Robotic Manipulation"]
+        ARM["Panthera-HT 6-DoF"]
+        PP["Pick & Place"]
+        GR["Grasping"]
+        OI["Object Interaction"]
+    end
+    FB["Feedback & Task Verification<br/>Robot State · Object State · Success Criteria"]
+    L --> LU
+    V --> VP
+    LU --> TP
+    VP --> TP
+    TP --> GP
+    GP --> IK --> CC --> TO
+    TO --> JP --> GC --> TE
+    TE --> ARM
+    ARM --> PP
+    ARM --> GR
+    ARM --> OI
+    ARM --> FB
+    FB -.-> TP
 ```
 
-Lớp ứng dụng do nhóm phát triển bao gồm giao diện điều khiển, Task Mapping
-Engine, Dynamic Task Registry, REST API, Simulation Orchestration, Camera
-Streaming, Joint Telemetry, Experiment Management và Automated Testing. Các
-thành phần này sử dụng nền tảng RoboTwin 2.0, Scripted Expert Policy,
-CuRobo/MPlib và SAPIEN Physics, đồng thời tổ chức dữ liệu thực nghiệm dưới
-dạng HDF5, RGB Video, JSON, Trajectory và Joint State.
+Kiến trúc đề xuất phân tách quá trình nhận thức, lập kế hoạch và thực thi thành
+các tầng chức năng. Language cung cấp câu lệnh tự nhiên; Vision cung cấp hình
+ảnh và vị trí vật thể; High-level Control gồm Language Understanding, Visual
+Perception và Task Planning; Motion Planning xác định Grasp Pose, IK,
+Collision Checking và Trajectory Optimization; Low-level Control thực thi vị
+trí khớp, gripper và quỹ đạo; Robotic Manipulation thực hiện Pick & Place,
+Grasping và Object Interaction trên Panthera-HT; Feedback & Task Verification
+kiểm tra trạng thái robot, trạng thái vật thể và tiêu chí thành công.
 
-### 4.2. Natural Language Interface và Task Mapping Engine
+Sơ đồ trên là **kiến trúc nghiên cứu đề xuất**. Visual Perception và vòng phản
+hồi cấp tác vụ dựa trên vision vẫn cần tích hợp và kiểm chứng; chúng không
+đồng nhất với Scripted Expert đang chạy trong baseline.
+
+### 3.2. Trạng thái triển khai
+
+| Tầng | Phương pháp hiện tại | Trạng thái |
+| --- | --- | --- |
+| Language Understanding | Keyword-based Task Mapping | Đã triển khai |
+| Visual Perception | Object detection/grounding từ camera | Chưa triển khai; camera dùng giám sát và thu dữ liệu |
+| Task Planning | Scripted Expert Policy theo từng tác vụ | Đã triển khai cho các tác vụ được hỗ trợ |
+| Motion Planning | CuRobo, MPlib, TOPP-RA | Đã tích hợp |
+| Low-level Control | SAPIEN joint drives và gripper | Đã tích hợp |
+| Feedback & Task Verification | Kiểm tra trạng thái vật thể và gripper | Đã triển khai; phản hồi dựa trên vision là định hướng |
+
+Baseline hiện tại không dùng camera trong vòng điều khiển và không có learned
+policy. Camera được dùng để giám sát, tái hiện và thu Expert Demonstration;
+kiểm chứng tác vụ dựa trên trạng thái mô phỏng của vật thể và gripper.
+
+## 4. Phương pháp triển khai và đóng góp kỹ thuật
+
+Bảng dưới đây tóm tắt các thành phần do nhóm phát triển và phân định với nền
+tảng kế thừa:
+
+| Nhóm chức năng | Nội dung nhóm phát triển | Mã nguồn |
+| --- | --- | --- |
+| Natural Language Control | Chuẩn hóa tiếng Việt/Anh, tính điểm và chọn tác vụ | [`prompt_catalog.py`](webui/prompt_catalog.py) |
+| Simulation Orchestration | Quản lý vòng đời Episode, seed, timeout và trạng thái | [`prompt_api.py`](webui/prompt_api.py), [`prompt_collect.py`](webui/prompt_collect.py) |
+| Camera và Telemetry Integration | Runtime hook camera, Joint Telemetry và gripper | [`prompt_collect.py`](webui/prompt_collect.py), [`server.py`](webui/server.py) |
+| Experimental Interface | Giao diện hỗ trợ quan sát, điều khiển và tái hiện | [`static/index.html`](webui/static/index.html), [`static/app.js`](webui/static/app.js) |
+| Automated Testing | Runner, suite core và report tái lập | [`tests/run_sim_tests.py`](webui/tests/run_sim_tests.py) |
+| Nền tảng kế thừa | RoboTwin 2.0, SAPIEN, CuRobo, MPlib, TOPP-RA, Panthera model | Không phải đóng góp của nhóm |
+
+### 4.1. Natural Language Control
 
 Natural Language Interface chuẩn hóa câu lệnh tiếng Việt có dấu/không dấu và
 tiếng Anh trước khi chuyển sang Task Mapping Engine. Engine tính điểm cho từng
@@ -324,62 +316,83 @@ S(t, p) = 60 · I_t(p) + 1.5 · |W_p ∩ W_t| + Σ_{k ∈ K_t(p)} (8 + 2 · n_k)
 | `K_t(p)` | Các cụm từ khóa khớp |
 | `n_k` | Số từ trong cụm từ khóa |
 
-Trong đó `I_t(p)` bằng 1 nếu tên tác vụ xuất hiện trong câu lệnh đã chuẩn hóa và
-bằng 0 nếu ngược lại; `|W_p ∩ W_t|` là số token chung giữa câu lệnh và tên tác
-vụ. Hệ thống chọn tác vụ có điểm cao nhất và từ chối câu lệnh nếu điểm dưới 6.0.
-Các trọng số `60`, `1.5`, `8`, `2` và ngưỡng `6.0` được lấy trực tiếp từ hàm
-`_score()` và `resolve()` trong [`prompt_catalog.py`](webui/prompt_catalog.py).
+Trong đó `I_t(p)` bằng 1 nếu tên tác vụ xuất hiện trong câu lệnh đã chuẩn hóa
+và bằng 0 nếu ngược lại; `|W_p ∩ W_t|` là số token chung giữa câu lệnh và tên
+tác vụ. Hệ thống chọn tác vụ có điểm cao nhất và từ chối câu lệnh nếu điểm
+dưới 6.0. Các trọng số `60`, `1.5`, `8`, `2` và ngưỡng `6.0` được lấy trực
+tiếp từ hàm `_score()` và `resolve()` trong
+[`prompt_catalog.py`](webui/prompt_catalog.py).
 
-### 4.3. Simulation Orchestration và REST API
+Dynamic Task Registry tự động nhận diện tác vụ và cấu hình tương thích bằng
+cách quét `task_config/*_panthera.yml`, `*_panthera_single.yml` và danh sách
+`PANTHERA_SINGLE_ARM_TASKS` trong `collect_data.py`. Phương pháp này là ánh xạ
+từ khóa, không phải VLA và không hiểu điều kiện không gian tự do ngoài danh mục
+tác vụ.
 
-Simulation Orchestration quản lý vòng đời một Episode: khởi tạo tiến trình,
-kiểm tra GPU/VRAM, tìm seed, chạy collector, theo dõi tiến trình, xử lý timeout
-và lỗi, cập nhật trạng thái và kết thúc. GPU preflight từ chối Episode nếu VRAM
-trống dưới ngưỡng (mặc định 4096 MiB); lỗi planner/VRAM được phát hiện sớm thay
-vì chờ timeout. Mỗi
-thời điểm chỉ một Episode được thực thi.
+### 4.2. Task Planning và Robotic Manipulation
 
-REST API do [`server.py`](webui/server.py) cung cấp lớp giao tiếp giữa WebUI và
-RoboTwin:
+Task Planning hiện tại do Scripted Expert Policy của từng tác vụ đảm nhiệm.
+Mỗi task script xác định trình tự thao tác bằng các primitive như `grasp_actor`,
+`place_actor`, `move_by_displacement` và `back_to_origin`. Các primitive này
+gọi Motion Planning để sinh quỹ đạo khớp, sau đó SAPIEN thực thi quỹ đạo.
 
-| Endpoint | Chức năng | Triển khai |
-| --- | --- | --- |
-| `GET /api/tasks` | Danh sách tác vụ, cấu hình và gợi ý | [`server.py`](webui/server.py) |
-| `GET /api/resolve?prompt=...` | Task Mapping từ câu lệnh | [`prompt_catalog.py`](webui/prompt_catalog.py) |
-| `POST /api/prompt` | Khởi tạo một Episode | [`prompt_api.py`](webui/prompt_api.py) |
-| `GET /api/job/current` | Trạng thái Episode hiện tại hoặc gần nhất | [`server.py`](webui/server.py) |
-| `GET /api/gpu` | Dung lượng và mức sử dụng GPU/VRAM | [`server.py`](webui/server.py) |
-| `GET /api/episodes` | Episode History và dữ liệu đầu ra | [`server.py`](webui/server.py) |
+Ví dụ, `move_pillbottle_pad` thực hiện chuỗi: tiếp cận Pre-grasp → gắp lọ →
+nâng vật → di chuyển đến `functional_point` của tấm lót → đặt → kiểm chứng.
+`stack_blocks_three` thực hiện chuỗi gắp–đặt tuần tự ba khối, trong đó mục tiêu
+của khối sau phụ thuộc vị trí khối trước.
 
-### 4.4. Real-time Camera Streaming và Joint Telemetry
+Scripted Expert Policy và các task script được kế thừa từ nền tảng; nhóm cấu
+hình, tích hợp và kiểm chứng pipeline, không công bố thuật toán Task Planning
+mới. Hành vi thao tác không được học từ dữ liệu và không phải VLA.
 
-Camera Streaming được tích hợp qua runtime hook trong
-[`prompt_collect.py`](webui/prompt_collect.py): hook lấy khung hình RGB từ
-simulator; lớp server phục vụ ảnh JPEG và luồng MJPEG qua HTTP. Giao diện hiển
-thị camera chính và camera cổ tay; cấu hình hai tay có thêm camera cổ tay trái
-và phải.
+### 4.3. Domain Randomization
 
-Joint Telemetry ghi timestamp, trạng thái khớp J1–J6 và trạng thái Gripper
-trong quá trình thực thi. Dữ liệu được hiển thị theo thời gian thực và lưu vào
-`joint_samples.jsonl` để tái hiện sau khi Episode kết thúc.
+Hệ thống có hai mức Domain Randomization:
 
-### 4.5. Web-based Control Studio và Multi-camera Replay
+- **Task-level pose randomization:** vị trí và hướng của vật thể được lấy ngẫu
+  nhiên trong task script. Ví dụ, lọ thuốc và tấm lót được sinh trong miền
+  `x/y` xác định; ba khối trong `stack_blocks_three` được sinh ngẫu nhiên vị trí
+  và góc quay quanh trục Z.
+- **Config-level domain randomization:** `move_pillbottle_pad_panthera_single.yml`
+  bật `random_background`, `cluttered_table` và `random_light`; cấu hình
+  `stack_blocks_three_panthera.yml` tắt các yếu tố này và chỉ giữ randomization
+  ở mức pose vật thể.
 
-Web-based Control Studio tổ chức giao diện thành năm tab cố định: Tác vụ, Cấu
-hình, Trạng thái, Nhật ký và Lịch sử. Người dùng chọn camera, nhập câu lệnh,
-thiết lập seed và theo dõi camera, Joint Telemetry, trạng thái và nhật ký trong
-cùng một không gian làm việc.
+Seed search và fingerprint dữ liệu được dùng để tái lập điều kiện thực nghiệm.
+Domain Randomization làm thay đổi điều kiện mô phỏng, không phải số liệu sai số
+đo được của nhóm.
 
-Multi-camera Replay phát lại đồng bộ video của tất cả camera trong một Episode,
-hiển thị Joint Telemetry tương ứng và cho phép tải video hoặc xuất CSV. Phần
-giao diện được triển khai trong [`static/index.html`](webui/static/index.html)
-và [`static/app.js`](webui/static/app.js).
+### 4.4. Task Verification
 
-### 4.6. Experiment Management
+Task Verification hiện tại dựa trên trạng thái mô phỏng của vật thể và gripper,
+không dựa trên hình ảnh:
 
-Mỗi lần thực thi được quản lý bằng Run ID và Episode ID. Experiment Management
-lưu seed, metadata, HDF5, trajectory, RGB video, instruction và Joint Telemetry
-theo cấu trúc:
+- `move_pillbottle_pad` kiểm tra sai lệch vị trí lọ thuốc so với tấm lót theo
+  X/Y, cao độ theo Z và trạng thái mở của gripper.
+- `stack_blocks_three` kiểm tra vị trí tương đối của từng khối so với khối bên
+  dưới, sai lệch cao độ và trạng thái mở của cả hai gripper.
+
+Cơ chế kiểm chứng thuộc task script kế thừa; nhóm sử dụng và tích hợp vào
+pipeline đánh giá. Các điều kiện cụ thể được trình bày tại mục 5.1 và 5.2. Cách kiểm chứng này
+phù hợp với mô phỏng có ground-truth pose; phản hồi dựa trên vision và kiểm
+chứng trong điều kiện nhiễu cảm biến là nội dung nghiên cứu tiếp theo.
+
+### 4.5. Experimental Pipeline
+
+Quy trình thực nghiệm gồm:
+
+```text
+Seed search
+  → Scripted Expert rollout
+  → check_success
+  → lưu trajectory
+  → replay data collection
+  → HDF5 + RGB video + instruction + Joint Telemetry
+  → Episode History
+```
+
+Mỗi lần thực thi được quản lý bằng Run ID và Episode ID. Dữ liệu được lưu theo
+cấu trúc:
 
 ```text
 RoboTwin/data/prompt_lab/<run-id>/
@@ -395,75 +408,120 @@ RoboTwin/data/prompt_lab/<run-id>/
     └── collection_manifest.json
 ```
 
-Cấu trúc này cho phép tái hiện Episode, đối chiếu seed và kiểm tra tính đầy đủ
-của dữ liệu thực nghiệm.
+HDF5 lưu trạng thái khớp, end-effector pose và action; `scene_info.json` lưu
+thông tin scene; video lưu camera chính và camera cổ tay; instruction lưu mô tả
+ngôn ngữ; Joint Telemetry lưu trạng thái khớp và gripper theo thời gian.
+Pipeline này cung cấp Expert Demonstration cho nghiên cứu Robot Learning.
 
-### 4.7. Automated Testing và khả năng tái lập
+### 4.6. Experimental Interface
 
-Bộ kiểm thử tự động định nghĩa **8 Resolution Tests** cho ánh xạ câu lệnh tiếng
-Việt và tiếng Anh, cùng **4 Simulation Test Cases** cho bốn môi trường core.
-Đây là số lượng trường hợp được định nghĩa trong bộ kiểm thử, không phải số
-lượng test đã PASS.
+Giao diện RoboTwin Studio trong `webui/` là công cụ hỗ trợ quan sát camera,
+Joint Telemetry và tái hiện Episode; giao diện không tham gia vào vòng điều
+khiển và không phải đóng góp thuật toán Robotics. Chi tiết kỹ thuật tại
+[`webui/README.md`](webui/README.md).
 
-Lần chạy gần nhất ngày 2026-11-30 ghi nhận 8/8 Resolution Tests và 4/4
-Simulation Test Cases đạt. Các trường hợp kiểm tra artifact gồm video, HDF5,
-instruction, trajectory, Joint Telemetry và Episode API. Runner hỗ trợ seed cố
-định, timeout, chờ GPU idle và report tự động, cho phép tái lập thực nghiệm.
-Mã nguồn tại [`tests/run_sim_tests.py`](webui/tests/run_sim_tests.py) và
-[`tests/suites/core.json`](webui/tests/suites/core.json).
+## 5. Kịch bản thao tác vật thể
 
-### 4.8. Phân định đóng góp và nền tảng công nghệ
+Hai bài toán dưới đây được phân tích trực tiếp từ task script kế thừa. Các
+thông số là cấu hình và điều kiện thành công trong mã nguồn, không phải số liệu
+sai số thực nghiệm do nhóm đo được.
 
-| Thành phần | Nguồn |
+### 5.1. Pick-and-Place — move_pillbottle_pad
+
+Tác vụ yêu cầu gắp lọ thuốc và đặt lên tấm lót. Nguồn:
+[`move_pillbottle_pad.py`](RoboTwin/envs/move_pillbottle_pad.py); cấu hình
+[`move_pillbottle_pad_panthera_single.yml`](RoboTwin/task_config/move_pillbottle_pad_panthera_single.yml)
+và bản hai tay
+[`move_pillbottle_pad_panthera.yml`](RoboTwin/task_config/move_pillbottle_pad_panthera.yml).
+
+| Thông số | Giá trị trong source code |
 | --- | --- |
-| RoboTwin 2.0, Scripted Expert Policy, Domain Randomization | Nền tảng upstream |
-| SAPIEN, CuRobo, MPlib, TOPP-RA | Thư viện upstream |
-| Panthera-HT assets và cấu hình tác vụ | Nền tảng upstream |
-| `prompt_catalog.py`, `prompt_api.py`, `prompt_collect.py`, `server.py` | Nhóm N07 phát triển |
-| `static/` (Control Studio, camera, Joint Telemetry, replay) | Nhóm N07 phát triển |
-| `tests/` (runner, suite core, report) | Nhóm N07 phát triển |
+| Khối lượng lọ thuốc | 0.05 kg (`set_mass(0.05)`) |
+| Kích thước tấm lót | 80 × 80 mm (`half_size=[0.04, 0.04, 0.0005]`) |
+| Khoảng cách Pre-grasp | 60 mm (`pre_grasp_dis=0.06`) |
+| Dịch chuyển nâng vật | 50 mm (`move_by_displacement(z=0.05)`) |
+| Sai lệch cho phép X/Y | 30 mm (`eps1=0.03`) |
+| Sai lệch cho phép Z | 5 mm (`0.005`) |
+| Trạng thái gripper | Mở khi kiểm chứng |
 
-Nhóm không nhận các thành phần simulator, Scripted Expert Policy hay thư viện
-Motion Planning của upstream là thành quả tự phát triển. Đóng góp của nhóm tập
-trung vào lớp tích hợp, điều phối, giám sát, kiểm thử và tài liệu tiếng Việt.
+Trình tự thao tác: sinh ngẫu nhiên vị trí lọ và tấm lót → tiếp cận Pre-grasp →
+gắp lọ → nâng 50 mm → di chuyển đến `functional_point` của tấm lót → đặt → kiểm
+chứng.
 
-## 5. Kịch bản thực nghiệm
+Điều kiện thành công:
 
-Bốn kịch bản đại diện cho các nhóm tác vụ trong danh mục được hỗ trợ:
+```text
+|x_object - x_pad| < 0.03
+|y_object - y_pad| < 0.03
+|z_object - (0.741 + table_z_bias)| < 0.005
+gripper_open = True
+```
 
-| Kịch bản | Câu lệnh | Tác vụ | Cấu hình tay | Dữ liệu quan sát |
-| --- | --- | --- | --- | --- |
-| Gắp lọ thuốc lên tấm lót | `gắp lọ thuốc đặt lên tấm lót` | `move_pillbottle_pad` | một tay | Camera, video, HDF5, instruction, Joint Telemetry |
-| Đặt vật A sang phải vật B | `chuyển vật sang bên phải` | `place_a2b_right` | một tay | Kiểm chứng ràng buộc không gian |
-| Mở lò vi sóng | `mở lò vi sóng` | `open_microwave` | một tay | Vật thể có khớp (articulation) |
-| Gắp hai chai | `nhặt hai chai` | `pick_dual_bottles` | hai tay | Ba camera: chính, cổ tay trái, cổ tay phải |
+Trong cấu hình hai tay, cả hai gripper phải mở. Giá trị `0.741 + table_z_bias`
+là cao độ tham chiếu của mặt bàn trong task script, không phải sai số đo được.
+
+### 5.2. Sequential Manipulation — stack_blocks_three
+
+Tác vụ yêu cầu xếp ba khối lập phương theo thứ tự, trong đó mục tiêu của khối
+sau phụ thuộc vị trí khối trước. Nguồn:
+[`stack_blocks_three.py`](RoboTwin/envs/stack_blocks_three.py); cấu hình hiện
+có là bản hai tay
+[`stack_blocks_three_panthera.yml`](RoboTwin/task_config/stack_blocks_three_panthera.yml),
+không có cấu hình một tay.
+
+| Thông số | Giá trị trong source code |
+| --- | --- |
+| Kích thước khối | 50 mm (`half_size=0.025`) |
+| Khoảng cách Pre-grasp | 90 mm (`pre_grasp_dis=0.09`) |
+| Dịch chuyển nâng vật | 70 mm (`move_by_displacement(z=0.07)`) |
+| Khoảng lùi khi đặt | 50 mm (`pre_dis=0.05`) |
+| Mục tiêu khối đầu | `[0, -0.13, 0.75 + table_z_bias]` |
+| Mục tiêu khối sau | `functional_point` của khối trước |
+| Sai lệch X/Y | 25 mm (`eps=[0.025, 0.025, 0.012]`) |
+| Sai lệch Z | 12 mm (`eps=[0.025, 0.025, 0.012]`) |
+| Trạng thái gripper | Cả hai gripper mở khi kiểm chứng |
+
+Trình tự thao tác: gắp khối đỏ → đặt tại mục tiêu đầu → gắp khối xanh → đặt
+lên khối đỏ → gắp khối lam → đặt lên khối xanh. Sau mỗi lần đặt, tay gắp được
+nâng lên 70 mm trước khi chuyển sang khối tiếp theo.
+
+Điều kiện thành công:
+
+```text
+|p2.x - p1.x| < 0.025
+|p2.y - p1.y| < 0.025
+|p2.z - (p1.z + 0.05)| < 0.012
+|p3.x - p2.x| < 0.025
+|p3.y - p2.y| < 0.025
+|p3.z - (p2.z + 0.05)| < 0.012
+left_gripper_open = True
+right_gripper_open = True
+```
+
+Bài toán này có chiều sâu hơn Pick-and-Place đơn lẻ vì cần nhiều chuỗi chuyển
+động liên tiếp và kiểm chứng vị trí tương đối giữa các vật thể. Việc chỉ có
+cấu hình hai tay phản ánh phạm vi hỗ trợ hiện tại của tác vụ.
+
+### 5.3. Video minh họa
 
 <p align="center">
   <img src="docs/assets/demo.gif" alt="Video demo mô phỏng RoboTwin Studio" width="720">
 </p>
 
 <p align="center">
-  <em>Video minh họa được dựng từ các lần chạy mô phỏng của nhóm trên nền tảng RoboTwin 2.0 / Panthera-HT_RoboTwin; không phải số liệu đánh giá.</em><br>
+  <em>Video minh họa các lần chạy mô phỏng của nhóm trên nền tảng RoboTwin 2.0 / Panthera-HT_RoboTwin; không phải số liệu đánh giá.</em><br>
   <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
 </p>
 
-Quy trình thực nghiệm:
-
-1. Thiết lập môi trường và khởi động hệ thống.
-2. Nhập câu lệnh hoặc chọn tác vụ; xác minh kết quả Keyword-based Task Mapping
-   (task/config/arm).
-3. Thiết lập seed, số Episode và thực thi; giám sát camera, Joint Telemetry,
-   trạng thái và nhật ký.
-4. Khi Episode kết thúc, tái hiện quá trình thực nghiệm trong Episode History;
-   kiểm tra video, Joint Telemetry và tệp bản ghi.
-5. Thực thi bộ kiểm thử hồi quy để xác minh tính ổn định sau thay đổi.
+Video gồm các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai; không bao
+gồm `stack_blocks_three`.
 
 ## 6. Thiết lập và vận hành hệ thống
 
 Quy trình thiết lập môi trường chi tiết tại
 [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
 
-Từ thư mục gốc repository, khởi động web server:
+Từ thư mục gốc repository, khởi động web server hỗ trợ thực nghiệm:
 
 ```bash
 cd webui
@@ -471,8 +529,6 @@ ROBOTWIN_DATA_DIR=../RoboTwin/data \
 ROBOTWIN_REPO=../RoboTwin \
 python3 server.py --host 127.0.0.1 --port 8800
 ```
-
-Mở `http://127.0.0.1:8800/` trên máy chủ hoặc qua SSH port-forward.
 
 Thu thập một Episode từ terminal:
 
@@ -491,42 +547,12 @@ python3 tests/run_sim_tests.py --suite core --resolve-only
 python3 tests/run_sim_tests.py --suite core
 ```
 
-Chi tiết API, camera, Joint Telemetry và kiểm thử:
-[`webui/README.md`](webui/README.md).
+Mỗi thời điểm chỉ chạy một Episode; GPU cần tối thiểu 4096 MiB VRAM trống.
+Hướng dẫn cài đặt, dependency và xử lý sự cố nằm trong tài liệu cài đặt.
 
-## 7. Tổ chức mã nguồn
+## 7. Đánh giá thực nghiệm
 
-```text
-robotwin-studio/
-├── README.md                     # Tổng quan và kiến trúc nghiên cứu
-├── LICENSE                       # Giấy phép phần mềm
-├── docs/
-│   ├── INSTALLATION.md           # Thiết lập môi trường
-│   └── assets/                   # Video và ảnh minh họa
-├── RoboTwin/                     # Simulator và danh mục tác vụ kế thừa
-│   ├── assets/
-│   ├── description/
-│   ├── envs/
-│   ├── task_config/
-│   └── script/
-└── webui/
-    ├── README.md                 # Hướng dẫn RoboTwin Studio
-    ├── server.py
-    ├── prompt_api.py
-    ├── prompt_catalog.py
-    ├── prompt_collect.py
-    ├── static/
-    └── tests/
-```
-
-- `RoboTwin/`: simulator, cấu hình tác vụ, Scripted Expert Policy và tài nguyên
-  mô phỏng kế thừa; giữ nguyên cấu trúc upstream.
-- `webui/`: backend Python, giao diện web và bộ kiểm thử của RoboTwin Studio.
-- `docs/`: hướng dẫn thiết lập môi trường và tư liệu minh họa.
-
-## 8. Phương pháp kiểm thử và đánh giá
-
-### 8.1. Khung đánh giá đề xuất
+### 7.1. Khung đánh giá đề xuất
 
 | Nhóm đánh giá | Chỉ tiêu thực nghiệm |
 | --- | --- |
@@ -541,47 +567,55 @@ robotwin-studio/
 | Khả năng phục hồi | Recovery Rate (tỷ lệ phục hồi sau lỗi) |
 
 Các phép đo cần được thực hiện trên những kịch bản có cấu hình và seed được
-ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm.
+ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm. Đây là khung đề xuất;
+chưa phải toàn bộ chỉ tiêu đã được đo trong phiên bản hiện tại.
 
-### 8.2. Kiểm thử đã triển khai
+### 7.2. Kiểm thử đã triển khai
 
-Bộ kiểm thử core chạy mô phỏng thật qua API trên 4 môi trường ở mục 5 và xác
-minh các chỉ số có thể đo trực tiếp trong phiên bản hiện tại:
+Bộ test core chạy mô phỏng thật qua API trên 4 môi trường:
 
-| Nhóm chỉ số | Nội dung xác minh |
-| --- | --- |
-| Task Mapping Accuracy | Đúng task, config và cấu hình tay với câu lệnh Việt/Anh |
-| Task Success | Episode kết thúc với trạng thái hoàn thành, không có lỗi |
-| Data Completeness | Video đủ camera, HDF5, instruction, quỹ đạo và Joint Telemetry |
-| Reproducibility | Seed, Domain Randomization và fingerprint dữ liệu |
-| API & Episode History | Episode xuất hiện trong API với kết quả thành công và liên kết Joint Telemetry |
+| Tác vụ | Cấu hình tay | Mục đích kiểm thử |
+| --- | --- | --- |
+| `move_pillbottle_pad` | một tay | Pick-and-Place cơ bản |
+| `place_a2b_right` | một tay | Ràng buộc quan hệ không gian |
+| `open_microwave` | một tay | Vật thể có khớp |
+| `pick_dual_bottles` | hai tay | Phối hợp hai tay và ba camera |
 
-Lần chạy ngày 2026-11-30: 8/8 kiểm tra ánh xạ và 4/4 trường hợp core đạt. Đây là
-kiểm thử hồi quy trên 4 môi trường, không phải benchmark toàn bộ danh mục 50 tác
-vụ. Báo cáo chi tiết được sinh trong `webui/tests/reports/`.
+Bộ test định nghĩa **8 Resolution Tests** cho ánh xạ câu lệnh tiếng Việt và
+tiếng Anh, cùng **4 Simulation Test Cases**. Đây là số lượng trường hợp được
+định nghĩa, không phải số lượng test đã PASS.
 
-Các chỉ số như Object Localization Error, End-effector Pose Error, Safety
+Mỗi Simulation Test Case kiểm tra: trạng thái Episode hoàn thành, task/config/
+arm, `run.json`, `collection_manifest`, video, HDF5, instruction, Joint Telemetry
+và Episode API.
+
+Lần chạy gần nhất ngày 2026-11-30 ghi nhận 8/8 Resolution Tests và 4/4
+Simulation Test Cases đạt; báo cáo nằm trong `webui/tests/reports/`.
+
+Các chỉ số Object Localization Error, End-effector Pose Error, Safety
 Constraint Violation Rate và Recovery Rate chưa được đo trong phiên bản hiện
-tại; đây là nội dung của khung đánh giá đề xuất và sẽ được triển khai khi các
+tại. Đây là nội dung của khung đánh giá đề xuất và sẽ được triển khai khi các
 tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 
-## 9. Định hướng nghiên cứu và phát triển
+## 8. Định hướng nghiên cứu
 
-- Xây dựng tầng Task Planning có cấu trúc và tham số hóa các ràng buộc không
-  gian (trái/phải, trên/dưới, vị trí tương đối).
-- Tích hợp perception từ camera để định vị vật thể (Object Grounding) và xác
-  minh điều kiện tác vụ.
-- Huấn luyện và đánh giá Vision-Language-Action (VLA) trên dữ liệu Expert
-  Demonstration, bao gồm SmolVLA; đánh giá zero-shot và Fine-tuning; dự đoán
+- Tích hợp Visual Perception để định vị vật thể và cung cấp thông tin cho
+  Task Planning, thay vì chỉ dùng ground-truth pose trong mô phỏng.
+- Xây dựng Task Planning có cấu trúc và tham số hóa các ràng buộc không gian
+  (trái/phải, trên/dưới, vị trí tương đối).
+- Nghiên cứu phản hồi cấp tác vụ dựa trên trạng thái robot và vật thể, tiến tới
+  Closed-loop Control thay vì chỉ kiểm chứng sau khi kết thúc.
+- Huấn luyện và đánh giá Vision-Language-Action (VLA) trên Expert
+  Demonstration, bao gồm SmolVLA; đánh giá zero-shot, Fine-tuning và dự đoán
   Action Chunk từ hình ảnh, ngôn ngữ và trạng thái robot.
 - Mở rộng cấu hình hai tay sau khi hoàn thiện baseline một tay.
 - Bổ sung Safety Constraint Checking trước khi gửi lệnh điều khiển.
 - Nghiên cứu Sim-to-Real sau khi hoàn thiện mô phỏng và khung đánh giá.
-- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 8.1.
+- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 7.1.
 
-## 10. Tài liệu tham khảo
+## 9. Tài liệu tham khảo
 
-### 10.1. Công trình khoa học và giáo trình
+### 9.1. Công trình khoa học và giáo trình
 
 - Chen et al. (2026). *RoboTwin 2.0: A Scalable Data Generator and Benchmark
   with Strong Domain Randomization for Robust Bimanual Robotic Manipulation.*
@@ -598,14 +632,23 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
   Control.* Cambridge University Press.
   [Motion Planning chapter](https://www.cambridge.org/core/books/abs/modern-robotics/motion-planning/C0EECD7C0AE3BC6764214FBA87B8E601).
 
-### 10.2. Mã nguồn, tài liệu kỹ thuật và dữ liệu
+### 9.2. Mã nguồn, tài liệu kỹ thuật và dữ liệu
 
-- Mã nguồn triển khai Keyword-based Task Mapping:
+- Mã nguồn Natural Language Control:
   [`webui/prompt_catalog.py`](webui/prompt_catalog.py).
 - [RoboTwin 2.0 repository](https://github.com/RoboTwin-Platform/RoboTwin) —
   simulator, Scripted Expert Policy và Domain Randomization.
 - [Panthera-HT_RoboTwin repository](https://github.com/HighTorque-Robotics/Panthera-HT_RoboTwin)
-  — cấu hình Panthera 6-DoF và danh mục tác vụ.
+  — mô hình Panthera 6-DoF, cấu hình tác vụ và embodiment.
+- Mô hình robot:
+  [`panthera_6dof.urdf`](RoboTwin/assets/embodiments/panthera-6dof/panthera_6dof.urdf),
+  [`panthera_6dof.srdf`](RoboTwin/assets/embodiments/panthera-6dof/panthera_6dof.srdf),
+  [`config.yml`](RoboTwin/assets/embodiments/panthera-6dof/config.yml),
+  [`curobo.yml`](RoboTwin/assets/embodiments/panthera-6dof/curobo.yml),
+  [`collision_panthera.yml`](RoboTwin/assets/embodiments/panthera-6dof/collision_panthera.yml).
+- Task script:
+  [`move_pillbottle_pad.py`](RoboTwin/envs/move_pillbottle_pad.py),
+  [`stack_blocks_three.py`](RoboTwin/envs/stack_blocks_three.py).
 - [CuRobo repository](https://github.com/NVlabs/curobo) và
   [MPlib 0.2.1 documentation](https://motion-planning-lib.readthedocs.io/v0.2.1/).
 - [SAPIEN 3 documentation](https://sapien-sim.github.io/docs/).
@@ -616,15 +659,15 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 - Cấu hình tác vụ và embodiment:
   [`RoboTwin/task_config/README.md`](RoboTwin/task_config/README.md).
 
-## 11. Bản quyền và giấy phép phần mềm
+## 10. Bản quyền và giấy phép phần mềm
 
 Bản quyền của RoboTwin 2.0, Panthera-HT_RoboTwin, HighTorque Robotics và các
 thư viện upstream thuộc về các tác giả và tổ chức tương ứng. Các thành phần này
 được phân phối theo giấy phép gốc đi kèm.
 
-Nhóm N07 phát triển lớp giao diện, điều phối câu lệnh, công cụ kiểm thử và tài
-liệu tiếng Việt. Xem [`LICENSE`](LICENSE) và tài liệu của từng dự án gốc để biết
-điều kiện sử dụng.
+Nhóm N07 phát triển lớp điều phối ngôn ngữ, quy trình thực nghiệm, công cụ kiểm
+thử, giao diện hỗ trợ và tài liệu tiếng Việt. Xem [`LICENSE`](LICENSE) và tài
+liệu của từng dự án gốc để biết điều kiện sử dụng.
 
 ## Phụ lục: Thuật ngữ chuyên ngành
 
@@ -649,3 +692,8 @@ liệu tiếng Việt. Xem [`LICENSE`](LICENSE) và tài liệu của từng d�
 | [Vision-Language-Action (VLA)](https://arxiv.org/abs/2506.01844) | Mô hình tích hợp thị giác, ngôn ngữ và hành động |
 | [Fine-tuning](https://arxiv.org/abs/2506.01844) | Tinh chỉnh mô hình đã được huấn luyện |
 | Sim-to-Real | Chuyển giao từ mô phỏng sang robot thực |
+| Pick-and-Place | Gắp và đặt vật thể |
+| Sequential Manipulation | Chuỗi thao tác phụ thuộc trạng thái |
+| Grasp Pose | Tư thế gắp |
+| Pre-grasp | Tư thế tiếp cận trước khi gắp |
+| Task Verification | Kiểm chứng hoàn thành tác vụ |
