@@ -1,8 +1,49 @@
-# RoboTwin Studio
+<p align="center">
+  <strong>ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH</strong><br>
+  <strong>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN</strong><br>
+  KHOA KỸ THUẬT MÁY TÍNH
+</p>
 
-**Thiết kế hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc tự do dựa trên thị giác và ngôn ngữ**
+<h1 align="center">RoboTwin Studio</h1>
 
-CE201.R11 · Đồ án 1 · Nhóm N07
+<p align="center">
+  <strong>Thiết kế hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc tự do dựa trên thị giác và ngôn ngữ</strong><br>
+  <em>Hierarchical Vision-Language Control for a 6-DoF Robotic Manipulator</em>
+</p>
+
+<p align="center">
+  CE201.R11 · Đồ án 1 · Nhóm N07<br>
+  Học kỳ I — Năm học 2026–2027
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="RoboTwin 2.0" src="https://img.shields.io/badge/RoboTwin-2.0-0F766E?style=flat-square">
+  <img alt="SAPIEN" src="https://img.shields.io/badge/SAPIEN-3.0-2563EB?style=flat-square">
+  <img alt="CuRobo" src="https://img.shields.io/badge/CuRobo-0.7.8-76B900?style=flat-square">
+  <img alt="Panthera-HT" src="https://img.shields.io/badge/Panthera--HT-6--DoF-7C3AED?style=flat-square">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
+</p>
+
+## Thông tin đồ án
+
+| Nội dung | Thông tin |
+| --- | --- |
+| Trường | Trường Đại học Công nghệ Thông tin – ĐHQG-HCM |
+| Khoa | Kỹ thuật Máy tính |
+| Học phần | Đồ án 1 |
+| Mã lớp | CE201.R11 |
+| Mã nhóm | N07 |
+| Giảng viên hướng dẫn | ThS. Nguyễn Duy Xuân Bách |
+| Học kỳ | Học kỳ I |
+| Năm học | 2026–2027 |
+
+## Thành viên thực hiện
+
+| STT | Họ và tên | Mã số sinh viên |
+| --- | --- | --- |
+| 01 | Lê Bảo Long | 24520998 |
+| 02 | Phạm Duy Hưng | 24520619 |
 
 RoboTwin Studio là hệ thống mô phỏng và giám sát quá trình điều khiển cánh tay
 robot Panthera-HT sáu bậc tự do, phục vụ nghiên cứu các phương pháp điều khiển
@@ -15,13 +56,25 @@ tập trung vào điều phối tác vụ từ câu lệnh tự nhiên, tích h�
 sát, thu thập dữ liệu thực nghiệm và tự động hóa quy trình kiểm thử.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Video demo mô phỏng RoboTwin Studio" width="720">
+  <img src="docs/assets/demo-poster.png" alt="Mô phỏng Panthera-HT 6-DoF trong RoboTwin Studio" width="720">
 </p>
 
 <p align="center">
-  <em>Demo: gắp lọ thuốc, mở lò vi sóng và gắp hai chai với camera chính và camera cổ tay.</em><br>
-  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+  <em>Mô phỏng Panthera-HT 6-DoF trên nền tảng RoboTwin 2.0 và SAPIEN 3.</em>
 </p>
+
+## Mục lục
+
+1. [Mục tiêu và phạm vi nghiên cứu](#1-mục-tiêu-và-phạm-vi-nghiên-cứu)
+2. [Kiến trúc hệ thống](#2-kiến-trúc-hệ-thống)
+3. [Các thành phần chức năng](#3-các-thành-phần-chức-năng)
+4. [Kịch bản thực nghiệm](#4-kịch-bản-thực-nghiệm)
+5. [Thiết lập và vận hành hệ thống](#5-thiết-lập-và-vận-hành-hệ-thống)
+6. [Tổ chức mã nguồn](#6-tổ-chức-mã-nguồn)
+7. [Phương pháp kiểm thử và đánh giá](#7-phương-pháp-kiểm-thử-và-đánh-giá)
+8. [Định hướng nghiên cứu và phát triển](#8-định-hướng-nghiên-cứu-và-phát-triển)
+9. [Tài liệu tham khảo](#9-tài-liệu-tham-khảo)
+10. [Bản quyền và giấy phép phần mềm](#10-bản-quyền-và-giấy-phép-phần-mềm)
 
 ## 1. Mục tiêu và phạm vi nghiên cứu
 
@@ -98,13 +151,23 @@ và phục hồi sau lỗi là nội dung nghiên cứu tiếp theo.
 
 ### 3.1. Nền tảng mô phỏng và thu thập dữ liệu
 
-- RoboTwin 2.0 với SAPIEN 3, CuRobo, MPlib và TOPP.
-- Panthera 6-DoF một tay và hai tay; cấu hình một tay là phạm vi nghiên cứu
-  chính.
-- Danh mục 50 tác vụ được hỗ trợ; 32 tác vụ có cấu hình một tay theo tài liệu
-  `RoboTwin/task_config/README.md`.
-- Sinh HDF5, video camera, instruction, quỹ đạo và dữ liệu khớp.
-- Tìm kiếm seed, ngẫu nhiên hóa môi trường và fingerprint dữ liệu của collector.
+| Công nghệ | Vai trò |
+| --- | --- |
+| Panthera-HT | Mô hình cánh tay robot 6 bậc tự do |
+| RoboTwin 2.0 | Môi trường mô phỏng và sinh dữ liệu |
+| SAPIEN | Mô phỏng động lực học và tương tác vật lý |
+| CuRobo | Lập kế hoạch chuyển động |
+| MPlib | Lập kế hoạch trong không gian cấu hình |
+| TOPP | Tham số hóa quỹ đạo theo thời gian |
+| Python | Điều phối và xử lý dữ liệu |
+| HTML, CSS, JavaScript | Giao diện điều khiển và giám sát |
+| HDF5, JSON, MP4 | Lưu trữ dữ liệu thực nghiệm |
+
+Nền tảng hỗ trợ Panthera 6-DoF một tay và hai tay; cấu hình một tay là phạm vi
+nghiên cứu chính. Danh mục 50 tác vụ RoboTwin được kế thừa, trong đó 32 tác vụ
+có cấu hình một tay theo tài liệu `RoboTwin/task_config/README.md`. Collector
+sinh HDF5, video camera, instruction, quỹ đạo và dữ liệu khớp; đồng thời hỗ trợ
+tìm kiếm seed, ngẫu nhiên hóa môi trường và fingerprint dữ liệu.
 
 ### 3.2. Giao diện điều khiển và giám sát
 
@@ -154,6 +217,15 @@ Bốn kịch bản đại diện cho các nhóm tác vụ trong danh mục đư�
 | Đặt vật A sang phải vật B | `chuyển vật sang bên phải` | `place_a2b_right` | một tay | Kiểm chứng ràng buộc không gian |
 | Mở lò vi sóng | `mở lò vi sóng` | `open_microwave` | một tay | Vật thể có khớp (articulation) |
 | Gắp hai chai | `nhặt hai chai` | `pick_dual_bottles` | hai tay | Ba camera: chính, cổ tay trái, cổ tay phải |
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Video demo mô phỏng RoboTwin Studio" width="720">
+</p>
+
+<p align="center">
+  <em>Video minh họa được dựng từ các lần chạy mô phỏng của nhóm trên nền tảng RoboTwin 2.0 / Panthera-HT_RoboTwin; không phải số liệu đánh giá.</em><br>
+  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+</p>
 
 Quy trình thực nghiệm:
 
@@ -235,10 +307,17 @@ robotwin-studio/
 
 ### 7.1. Khung đánh giá đề xuất
 
-Khung đánh giá đề xuất bao gồm tỷ lệ hoàn thành tác vụ, tỷ lệ gắp thành công,
-độ chính xác ánh xạ câu lệnh, sai số định vị vật thể, sai số tư thế đầu công
-tác, tỷ lệ lập kế hoạch thành công, thời gian thực thi, tỷ lệ vi phạm ràng buộc
-an toàn và tỷ lệ phục hồi sau lỗi.
+| Nhóm đánh giá | Chỉ tiêu thực nghiệm |
+| --- | --- |
+| Xử lý ngôn ngữ | Độ chính xác ánh xạ câu lệnh |
+| Nhận thức thị giác | Sai số định vị vật thể |
+| Động học robot | Sai số tư thế đầu công tác |
+| Lập kế hoạch | Tỷ lệ lập kế hoạch thành công |
+| Thao tác vật thể | Tỷ lệ gắp thành công |
+| Thực thi tác vụ | Tỷ lệ hoàn thành tác vụ |
+| Hiệu năng hệ thống | Thời gian thực thi |
+| An toàn | Tỷ lệ vi phạm ràng buộc |
+| Khả năng phục hồi | Tỷ lệ phục hồi sau lỗi |
 
 Các phép đo cần được thực hiện trên những kịch bản có cấu hình và seed được
 ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm.
