@@ -8,9 +8,9 @@ dùng HTML/CSS/JavaScript thuần; backend Python chỉ dùng thư viện chuẩ
 “Thiết kế hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc
 tự do dựa trên thị giác và ngôn ngữ”.
 
-> **Trạng thái hiện tại:** giao diện dùng ánh xạ câu lệnh theo từ khóa +
-> Scripted Expert của RoboTwin + CuRobo/MPlib. Chưa tích hợp VLA/SmolVLA
-> end-to-end và camera chưa tham gia vào một learned policy.
+> **Phạm vi hiện tại:** giao diện sử dụng ánh xạ câu lệnh theo từ khóa,
+> Scripted Expert của RoboTwin và CuRobo/MPlib. Các thành phần VLA/SmolVLA và
+> policy học được trình bày trong hướng phát triển.
 
 ## 1. Giao diện
 
@@ -71,16 +71,16 @@ Ví dụ:
 “bỏ chai vào thùng rác”         -> put_bottles_dustbin (hai tay)
 ```
 
-Giới hạn quan trọng:
+Phạm vi điều khiển bằng câu lệnh:
 
-- Đây là ánh xạ câu lệnh sang tác vụ có sẵn, **không phải VLA** và không hiểu
-  điều kiện không gian tự do như “đặt lệch sang bên phải tấm lót”.
-- Chuyển động do Scripted Expert của tác vụ quyết định; cùng một tác vụ luôn
-  dùng cùng logic expert.
-- Muốn thêm hành vi mới phải thêm task/expert variant hoặc huấn luyện policy;
-  chỉ đổi câu lệnh không tạo ra hành vi mới.
-- SmolVLA và Phát lại trong ô Phương thức điều khiển hiện chưa được cấu hình
-  làm policy. Phát lại episode dùng tab Lịch sử.
+- Ánh xạ câu lệnh tới một trong 50 tác vụ có sẵn; lớp này không phải VLA và
+  không hiểu điều kiện không gian tự do như “đặt lệch sang bên phải tấm lót”.
+- Chuyển động do Scripted Expert của tác vụ quyết định; cùng một tác vụ dùng
+  cùng logic expert.
+- Hành vi mới cần task/expert variant hoặc policy huấn luyện; chỉ đổi câu lệnh
+  không tạo ra hành vi mới.
+- SmolVLA và Phát lại trong ô Phương thức điều khiển chưa được cấu hình làm
+  policy; phát lại episode dùng tab Lịch sử.
 
 ## 3. Cấu hình
 
@@ -206,11 +206,12 @@ Lần chạy ngày 2026-11-30: 8/8 kiểm tra ánh xạ, 4/4 case core đạt. �
 
 Chi tiết: [`tests/README.md`](tests/README.md).
 
-## 8. Giới hạn hiện tại
+## 8. Giới hạn kỹ thuật
 
 - Chỉ một job tại một thời điểm; GPU cần tối thiểu 4096 MiB VRAM trống.
-- Scripted Expert/CuRobo là baseline; chưa có VLA checkpoint Panthera.
-- Camera dùng để giám sát và lưu dữ liệu, chưa đưa vào learned policy.
+- Scripted Expert/CuRobo là baseline; policy VLA huấn luyện thuộc hướng phát
+  triển.
+- Camera dùng để giám sát và lưu dữ liệu, chưa tham gia vào learned policy.
 - Dual-arm là khả năng mở rộng của nền tảng; phạm vi chính của Đồ án 1 là một tay.
 - Prompt chỉ ánh xạ tới 50 tác vụ có sẵn, không hiểu câu lệnh ngoài danh mục.
 - Một số tác vụ hoặc seed có thể cần nhiều lần thử; giới hạn thời gian mỗi job

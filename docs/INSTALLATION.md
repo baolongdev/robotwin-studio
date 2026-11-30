@@ -5,9 +5,9 @@ Python 3.10.20, PyTorch 2.7.1 + CUDA 12.8, SAPIEN 3.0.0b1, MPlib 0.2.1 và
 CuRobo 0.7.8. Các phiên bản bám theo hướng dẫn của Panthera-HT_RoboTwin
 upstream; không tự ý nâng cấp dependency khi chưa kiểm chứng.
 
-> **Lưu ý:** các lệnh dưới đây phản ánh môi trường tham chiếu và README upstream.
-> Chưa chạy lại toàn bộ quy trình trên một máy mới. Nếu có khác biệt, README và
-> script cài đặt của upstream là nguồn đối chiếu chính.
+> Các lệnh dưới đây phản ánh môi trường tham chiếu và hướng dẫn của upstream.
+> Khi có khác biệt, README và script cài đặt của Panthera-HT_RoboTwin là nguồn
+> đối chiếu chính.
 
 ## 1. Yêu cầu hệ thống
 
