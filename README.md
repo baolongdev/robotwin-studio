@@ -552,50 +552,259 @@ Hướng dẫn cài đặt, dependency và xử lý sự cố nằm trong tài l
 
 ## 7. Đánh giá thực nghiệm
 
-### 7.1. Khung đánh giá đề xuất
+### 7.1. Thiết kế thực nghiệm
 
-| Nhóm đánh giá | Chỉ tiêu thực nghiệm |
+Thiết kế thực nghiệm hướng tới bốn câu hỏi:
+
+- **RQ1:** Keyword-based Task Mapping có chọn đúng task/config/arm từ câu lệnh
+  tiếng Việt và tiếng Anh không?
+- **RQ2:** Scripted Expert Policy có hoàn thành tác vụ trong điều kiện vật thể
+  được sinh ngẫu nhiên không?
+- **RQ3:** Điều kiện `check_success()` của từng task script có được thỏa mãn
+  sau khi thực thi không?
+- **RQ4:** Dữ liệu thực nghiệm có đầy đủ và tái lập được theo seed không?
+
+Các biến thực nghiệm chính:
+
+| Nhóm | Biến |
 | --- | --- |
-| Xử lý ngôn ngữ | Task Mapping Accuracy (độ chính xác ánh xạ câu lệnh) |
-| Nhận thức thị giác | Object Localization Error (sai số định vị vật thể) |
-| Động học robot | End-effector Pose Error (sai số tư thế End-effector) |
-| Lập kế hoạch | Planning Success Rate (tỷ lệ lập kế hoạch thành công) |
-| Thao tác vật thể | Grasp Success Rate (tỷ lệ gắp thành công) |
-| Thực thi tác vụ | Task Success Rate (tỷ lệ hoàn thành tác vụ) |
-| Hiệu năng hệ thống | Execution Time (thời gian thực thi) |
-| An toàn | Safety Constraint Violation Rate (tỷ lệ vi phạm ràng buộc an toàn) |
-| Khả năng phục hồi | Recovery Rate (tỷ lệ phục hồi sau lỗi) |
+| Biến độc lập | Tác vụ, cấu hình tay, seed, vị trí vật thể, Domain Randomization |
+| Biến phụ thuộc | Task Mapping Accuracy, Task Success Rate, Planning Success Rate, Execution Time, Data Completeness |
+| Biến kiểm soát | Mô hình Panthera-HT, planner, task config, timeout, phiên bản simulator |
 
-Các phép đo cần được thực hiện trên những kịch bản có cấu hình và seed được
-ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm. Đây là khung đề xuất;
-chưa phải toàn bộ chỉ tiêu đã được đo trong phiên bản hiện tại.
+Quy trình:
 
-### 7.2. Kiểm thử đã triển khai
+1. Chọn task/config/arm và ghi nhận câu lệnh đầu vào.
+2. Đặt seed cố định hoặc để collector tìm seed; ghi lại seed thực tế.
+3. Chạy Scripted Expert Policy; ghi nhận mọi lần thử, kể cả lần thất bại.
+4. Kiểm tra `check_success()` và lưu lý do nếu thất bại.
+5. Thu thập HDF5, video, instruction, trajectory và Joint Telemetry.
+6. Lặp lại với 10 seed cho mỗi tác vụ trong giai đoạn sơ bộ.
 
-Bộ test core chạy mô phỏng thật qua API trên 4 môi trường:
+Collector hiện có cơ chế tự tìm seed thành công. Vì vậy, khi tính Success Rate
+phải thống kê cả những lần thử thất bại, không chỉ đếm các Episode đã được lưu.
+Baseline sử dụng ground-truth pose từ simulator; chưa có Visual Perception
+trong vòng đánh giá.
 
-| Tác vụ | Cấu hình tay | Mục đích kiểm thử |
-| --- | --- | --- |
-| `move_pillbottle_pad` | một tay | Pick-and-Place cơ bản |
-| `place_a2b_right` | một tay | Ràng buộc quan hệ không gian |
-| `open_microwave` | một tay | Vật thể có khớp |
-| `pick_dual_bottles` | hai tay | Phối hợp hai tay và ba camera |
+### 7.2. Kiểm thử đã triển khai và đặc tả Test Case
+
+Bộ core định nghĩa bốn Test Case:
+
+| Mã | Kịch bản | Nội dung đánh giá | Robot | Timeout |
+| --- | --- | --- | --- | --- |
+| TC01 | Move Pill Bottle to Pad | Pick-and-Place, độ chính xác đặt vật | Single-arm | 600 s |
+| TC02 | Place A to B (Right) | Spatial Reasoning, quan hệ vị trí | Single-arm | 900 s |
+| TC03 | Open Microwave | Articulated Object Manipulation | Single-arm | 900 s |
+| TC04 | Pick Two Bottles | Bimanual Manipulation | Dual-arm | 900 s |
+
+#### TC01 — Pick-and-Place
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Task ID | `move_pillbottle_pad` |
+| Câu lệnh | `gắp lọ thuốc đặt lên tấm lót` |
+| Cấu hình | `move_pillbottle_pad_panthera_single` |
+| Robot | Panthera-HT 6-DoF, một tay |
+| Đối tượng | Lọ thuốc và tấm lót |
+| Camera | Head Camera, Wrist Camera |
+| Phương pháp | Scripted Expert Policy |
+| Dữ liệu | RGB, Joint State, Gripper State, Trajectory |
+| Timeout | 600 s |
+
+Điều kiện thành công:
+
+```text
+|x_o - x_g| < 0.03 m
+|y_o - y_g| < 0.03 m
+|z_o - z_ref| < 0.005 m
+gripper_open = True
+```
+
+Trong đó `z_ref = 0.741 + table_z_bias`; cấu hình hai tay yêu cầu cả hai
+gripper mở. Nguồn:
+[`move_pillbottle_pad.py`](RoboTwin/envs/move_pillbottle_pad.py).
+
+#### TC02 — Spatial Relation Manipulation
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Task ID | `place_a2b_right` |
+| Câu lệnh | `chuyển vật sang bên phải` |
+| Cấu hình | `place_a2b_right_panthera_single` |
+| Robot | Panthera-HT 6-DoF, một tay |
+| Đối tượng | Vật A và vật B |
+| Camera | Head Camera, Wrist Camera |
+| Phương pháp | Scripted Expert Policy |
+| Dữ liệu | RGB, Joint State, Gripper State, Trajectory |
+| Timeout | 900 s |
+
+Điều kiện thành công:
+
+```text
+x_A > x_B
+0.08 < ||p_A,xy - p_B,xy|| < 0.20 m
+|y_A - y_B| < 0.05 m
+left_gripper_open = True
+right_gripper_open = True
+```
+
+Task script đặt mục tiêu tại `x_B + 0.13 m`. Khoảng cách 80–200 mm dùng bất
+đẳng thức ngặt, không gồm hai biên. Tọa độ vật thể do simulator cung cấp; chưa
+phải kết quả nhận thức thị giác. Nguồn:
+[`place_a2b_right.py`](RoboTwin/envs/place_a2b_right.py).
+
+#### TC03 — Articulated Object Manipulation
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Task ID | `open_microwave` |
+| Câu lệnh | `mở lò vi sóng` |
+| Cấu hình | `open_microwave_panthera_single` |
+| Robot | Panthera-HT 6-DoF, một tay |
+| Đối tượng | Lò vi sóng có khớp cửa |
+| Camera | Head Camera, Wrist Camera |
+| Phương pháp | Scripted Expert Policy |
+| Dữ liệu | RGB, Joint State, Gripper State, Trajectory |
+| Timeout | 900 s |
+
+Điều kiện thành công:
+
+```text
+q_door >= 0.6 * q_max
+```
+
+`q_max` là giới hạn trên của khớp cửa; `check_success(target=0.6)` là ngưỡng
+được dùng trong task script. Nguồn:
+[`open_microwave.py`](RoboTwin/envs/open_microwave.py).
+
+#### TC04 — Bimanual Manipulation
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Task ID | `pick_dual_bottles` |
+| Câu lệnh | `nhặt hai chai` |
+| Cấu hình | `pick_dual_bottles_panthera` |
+| Robot | Hai cánh tay Panthera-HT |
+| Joint State | 12 góc khớp và 2 trạng thái Gripper |
+| Camera | Head, Left Wrist, Right Wrist |
+| Phương pháp | Scripted Expert Policy |
+| Dữ liệu | RGB, Joint State, Gripper State, Trajectory |
+| Timeout | 900 s |
+
+Điều kiện thành công:
+
+```text
+|x1 - x1_target| < 0.10 m
+|y1 - y1_target| < 0.10 m
+|x2 - x2_target| < 0.10 m
+|y2 - y2_target| < 0.10 m
+z1 > 0.89 m
+z2 > 0.89 m
+```
+
+Sai lệch X/Y là 100 mm theo từng trục cho mỗi chai; cao độ Functional Point
+phải lớn hơn 0.89 m. `check_success()` không kiểm tra trạng thái mở của
+gripper; hai trạng thái gripper là dữ liệu thu thập. Nguồn:
+[`pick_dual_bottles.py`](RoboTwin/envs/pick_dual_bottles.py).
+
+Các ngưỡng trên được lấy từ task script hiện có, không phải thông số đo được
+hoặc tiêu chuẩn độ chính xác mới do nhóm đặt ra.
 
 Bộ test định nghĩa **8 Resolution Tests** cho ánh xạ câu lệnh tiếng Việt và
 tiếng Anh, cùng **4 Simulation Test Cases**. Đây là số lượng trường hợp được
-định nghĩa, không phải số lượng test đã PASS.
-
-Mỗi Simulation Test Case kiểm tra: trạng thái Episode hoàn thành, task/config/
-arm, `run.json`, `collection_manifest`, video, HDF5, instruction, Joint Telemetry
-và Episode API.
+định nghĩa, không phải số lượng test đã PASS. Mỗi Simulation Test Case kiểm
+tra trạng thái Episode hoàn thành, task/config/arm, `run.json`,
+`collection_manifest`, video, HDF5, instruction, Joint Telemetry và Episode
+API.
 
 Lần chạy gần nhất ngày 2026-11-30 ghi nhận 8/8 Resolution Tests và 4/4
-Simulation Test Cases đạt; báo cáo nằm trong `webui/tests/reports/`.
+Simulation Test Cases đạt; báo cáo nằm trong `webui/tests/reports/`. Chưa chạy
+lại thực nghiệm sau thay đổi tài liệu.
 
-Các chỉ số Object Localization Error, End-effector Pose Error, Safety
-Constraint Violation Rate và Recovery Rate chưa được đo trong phiên bản hiện
-tại. Đây là nội dung của khung đánh giá đề xuất và sẽ được triển khai khi các
-tầng perception, Safety Constraint Checking và Recovery được bổ sung.
+### 7.3. Khung chỉ tiêu và công thức đánh giá
+
+| Chỉ tiêu | Công thức | Trạng thái |
+| --- | --- | --- |
+| Task Mapping Accuracy | `N_correct / N_prompts` | Đã đo qua 8 Resolution Tests |
+| Task Success Rate | `N_success / N_attempts` | Đo trong 4 Simulation Test Cases, hiện 1 Episode/case |
+| Planning Success Rate | `N_plan_success / N_plan_requests` | Đề xuất |
+| Grasp Success Rate | `N_grasp_success / N_grasp_attempts` | Đề xuất |
+| Execution Time | `(1/N) * Σ t_i` | Đo được thời gian từng Episode; chưa tổng hợp thống kê |
+| End-effector Pose Error | `‖p_ee - p_target‖` | Đề xuất |
+| Object Localization Error | `‖p_est - p_gt‖` | Đề xuất |
+| Safety Constraint Violation Rate | `N_violation / N_episodes` | Đề xuất |
+| Recovery Rate | `N_recovered / N_failures` | Đề xuất |
+
+Các phép đo cần được thực hiện trên những kịch bản có cấu hình và seed được
+ghi nhận nhằm bảo đảm khả năng tái lập của thực nghiệm. Task Mapping Accuracy
+và Task Success Rate đã có trong bộ core; các chỉ tiêu còn lại thuộc khung đề
+xuất và chưa được đo trong phiên bản hiện tại.
+
+### 7.4. Kiểm thử mở rộng và thiết kế đối chứng
+
+| Mã | Thực nghiệm | Mục tiêu | Thiết kế/đo lường |
+| --- | --- | --- | --- |
+| EX01 | Repeatability | Khả năng tái lập chuyển động khi giữ nguyên seed và cấu hình | Lặp N lần với cùng seed; đo Success Rate và độ lệch quỹ đạo |
+| EX02 | Generalization | Khả năng thực thi khi thay đổi vị trí vật thể | Dịch vị trí vật thể trong và ngoài miền huấn luyện; đo Success Rate |
+| EX03 | Domain Randomization | Ảnh hưởng của nền, ánh sáng và vật thể phụ | Bật/tắt từng yếu tố; so sánh Success Rate và Execution Time |
+| EX04 | Collision & Joint Limits | Khả năng tuân thủ ràng buộc an toàn | Ghi nhận va chạm và vi phạm giới hạn khớp; đo Safety Violation Rate |
+| EX05 | Error Recovery | Khả năng phục hồi khi lập kế hoạch hoặc gắp vật thất bại | Tiêm lỗi planning/grasp; đo Recovery Rate |
+
+Các thực nghiệm EX01–EX05 là thiết kế đề xuất, chưa được triển khai hoặc chạy
+để xác nhận kết quả.
+
+### 7.5. Kiểm thử dữ liệu và Learned Policy
+
+| Mã | Kiểm thử | Tiêu chí đánh giá | Trạng thái |
+| --- | --- | --- | --- |
+| DS01 | Dataset Schema | Đúng kích thước State–Action: 7D cho một tay, 14D cho hai tay | Đề xuất |
+| DS02 | Temporal Alignment | Đồng bộ timestamp giữa Camera, State và Action | Đề xuất |
+| DS03 | Action Integrity | Nhãn hành động hợp lệ và nằm trong giới hạn | Đề xuất |
+| DS04 | Episode Integrity | Đầy đủ HDF5, video, instruction và Joint Telemetry | Đề xuất |
+| DS05 | Train/Test Split | Không rò rỉ dữ liệu giữa các tập | Đề xuất |
+| ML01 | Offline Inference | Sai số dự đoán hành động | Đề xuất |
+| ML02 | Closed-loop Rollout | Khả năng thực thi trong simulator | Đề xuất |
+| ML03 | Ablation Study | Ảnh hưởng của từng phương thức đầu vào | Đề xuất |
+
+Repository chưa có VLA/SmolVLA được huấn luyện hoặc mô hình Panthera đã huấn
+luyện; các kiểm thử DS01–DS05 và ML01–ML03 là thiết kế đề xuất cho giai đoạn
+Robot Learning, chưa được triển khai hoặc chạy để xác nhận kết quả.
+
+### 7.6. Biểu mẫu ghi nhận kết quả
+
+| Test case | Số lần thử | Thành công | Thất bại | Success Rate | Mean Time |
+| --- | --- | --- | --- | --- | --- |
+| TC01 | — | — | — | — | — |
+| TC02 | — | — | — | — | — |
+| TC03 | — | — | — | — | — |
+| TC04 | — | — | — | — | — |
+
+Đề xuất bắt đầu với 10 seed cho mỗi tác vụ trong giai đoạn thực nghiệm sơ bộ,
+sau đó mở rộng số lượng mẫu. Cần thống kê cả những lần thử thất bại, không chỉ
+đếm các Episode thành công đã được lưu.
+
+### 7.7. Thực thi bộ kiểm thử
+
+```bash
+cd webui
+
+# Liệt kê các test case
+python3 tests/run_sim_tests.py --list
+
+# Kiểm thử xử lý ngôn ngữ
+python3 tests/run_sim_tests.py --suite core --resolve-only
+
+# Kiểm thử Pick-and-Place
+python3 tests/run_sim_tests.py --suite core --case move_pillbottle_pad --seed 0
+
+# Kiểm thử toàn bộ
+python3 tests/run_sim_tests.py --suite core
+```
+
+Yêu cầu: web server Studio đang chạy tại `http://127.0.0.1:8800`, không có
+Episode khác đang thực thi và GPU đạt preflight. Runner hiện chạy một Episode
+cho mỗi Simulation Test Case; thiết kế 10 seed cho mỗi tác vụ thuộc giai đoạn
+thực nghiệm mở rộng. Chi tiết tại [`webui/tests/README.md`](webui/tests/README.md).
 
 ## 8. Định hướng nghiên cứu
 
@@ -611,7 +820,7 @@ tầng perception, Safety Constraint Checking và Recovery được bổ sung.
 - Mở rộng cấu hình hai tay sau khi hoàn thiện baseline một tay.
 - Bổ sung Safety Constraint Checking trước khi gửi lệnh điều khiển.
 - Nghiên cứu Sim-to-Real sau khi hoàn thiện mô phỏng và khung đánh giá.
-- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 7.1.
+- Mở rộng khung đánh giá thành benchmark với các chỉ số tại mục 7.3.
 
 ## 9. Tài liệu tham khảo
 
