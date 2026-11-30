@@ -15,6 +15,15 @@ Dự án kế thừa [RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwi
 Phần phát triển của nhóm tập trung vào lớp giao diện, ánh xạ câu lệnh, quy
 trình kiểm thử và tài liệu tiếng Việt.
 
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Video demo mô phỏng RoboTwin Studio" width="720">
+</p>
+
+<p align="center">
+  <em>Demo: gắp lọ thuốc, mở lò vi sóng và gắp hai chai với camera chính và camera cổ tay.</em><br>
+  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+</p>
+
 ## 1. Mục tiêu và phạm vi
 
 ### Mục tiêu
