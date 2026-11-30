@@ -502,19 +502,30 @@ Bài toán này có chiều sâu hơn Pick-and-Place đơn lẻ vì cần nhiề
 động liên tiếp và kiểm chứng vị trí tương đối giữa các vật thể. Việc chỉ có
 cấu hình hai tay phản ánh phạm vi hỗ trợ hiện tại của tác vụ.
 
-### 5.3. Video minh họa
+### 5.3. Cùng prompt, nhiều vị trí vật thể
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Video demo mô phỏng RoboTwin Studio" width="720">
+  <img src="docs/assets/demo-seeds.gif" alt="Cùng prompt gắp lọ thuốc với 5 seed khác nhau" width="720">
 </p>
 
 <p align="center">
-  <em>Video minh họa các lần chạy mô phỏng của nhóm trên nền tảng RoboTwin 2.0 / Panthera-HT_RoboTwin; không phải số liệu đánh giá.</em><br>
-  <a href="docs/assets/demo.mp4">Video đầy đủ (MP4, 21 giây)</a>
+  <em>Cùng một prompt và cấu hình, 5 seed 0–4 làm thay đổi vị trí lọ thuốc và
+  tấm lót; video dựng từ các lần chạy mô phỏng trên nền tảng RoboTwin 2.0 /
+  Panthera-HT_RoboTwin, không phải số liệu đánh giá.</em><br>
+  <a href="docs/assets/demo-seeds.mp4">Video đầy đủ (MP4, 30 giây)</a>
 </p>
 
-Video gồm các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai; không bao
-gồm `stack_blocks_three`.
+Năm Episode tương ứng với seed 0–4; mỗi Episode dùng cùng prompt
+`gắp lọ thuốc đặt lên tấm lót` và cấu hình
+`move_pillbottle_pad_panthera_single`, nhưng vị trí vật thể được sinh lại theo
+seed. Đây là minh họa cho tính đa dạng vị trí vật thể, không phải kết quả
+benchmark.
+
+### 5.4. Video minh họa các kịch bản khác
+
+Video gồm các kịch bản gắp lọ thuốc, mở lò vi sóng và gắp hai chai:
+[`docs/assets/demo.mp4`](docs/assets/demo.mp4). Video không bao gồm
+`stack_blocks_three`.
 
 ## 6. Thiết lập và vận hành hệ thống
 
@@ -751,7 +762,9 @@ xuất và chưa được đo trong phiên bản hiện tại.
 | EX05 | Error Recovery | Khả năng phục hồi khi lập kế hoạch hoặc gắp vật thất bại | Tiêm lỗi planning/grasp; đo Recovery Rate |
 
 Các thực nghiệm EX01–EX05 là thiết kế đề xuất, chưa được triển khai hoặc chạy
-để xác nhận kết quả.
+để xác nhận kết quả. Video tại mục 5.3 minh họa cùng một prompt với 5 seed
+khác nhau; đây là minh họa định tính cho EX02, chưa phải phép đo
+Generalization.
 
 ### 7.5. Kiểm thử dữ liệu và Learned Policy
 
