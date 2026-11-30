@@ -508,7 +508,7 @@ def prepare_task_and_args(task_name, task_config):
     return task, args
 
 
-def main(task_name=None, task_config=None, episode_num=None, save_path=None):
+def main(task_name=None, task_config=None, episode_num=None, save_path=None, start_seed=None):
     task, args = prepare_task_and_args(task_name, task_config)
     if episode_num is not None:
         if episode_num < 1:
@@ -519,11 +519,15 @@ def main(task_name=None, task_config=None, episode_num=None, save_path=None):
         args["save_path"] = os.path.join(
             args["data_root"], str(args["task_name"]), args["task_config"]
         )
+    if start_seed is not None:
+        if start_seed < 0:
+            raise ValueError("start_seed must be non-negative")
+        args["start_seed"] = int(start_seed)
     run(task, args)
 
 
 def run(TASK_ENV, args):
-    epid, suc_num, fail_num, seed_list = 0, 0, 0, []
+    epid, suc_num, fail_num, seed_list = int(args.get("start_seed") or 0), 0, 0, []
 
     print(f"Task Name: \033[34m{args['task_name']}\033[0m")
 
@@ -880,6 +884,12 @@ if __name__ == "__main__":
         default=None,
         help="Override the root directory used to store collected data",
     )
+    parser.add_argument(
+        "--start-seed",
+        type=int,
+        default=None,
+        help="Start automatic seed search from this seed instead of 0",
+    )
     parser = parser.parse_args()
     task_name = parser.task_name
     task_config = parser.task_config
@@ -889,4 +899,5 @@ if __name__ == "__main__":
         task_config=task_config,
         episode_num=parser.episode_num,
         save_path=parser.save_path,
+        start_seed=parser.start_seed,
     )

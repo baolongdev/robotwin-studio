@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboTwin Studio · Panthera-HT Simulation</title>
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01"/><path d="M16 16h.01"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></symbol>
+  <symbol id="i-layout-top" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><rect width="8" height="6" x="11" y="12" rx="1"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-download-cloud" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="m8 17 4 4 4-4"/><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/></symbol>
+  <symbol id="i-expand-log" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-square-terminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo" aria-hidden="true"><svg class="icon"><use href="#i-bot"/></svg></div>
+      <div class="brand">
+        <span class="app-title"><span class="app-title-full">RoboTwin Studio</span><span class="app-title-short">RoboTwin</span></span>
+        <span class="app-sub">Panthera-HT / Simulation</span>
+      </div>
+      <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Toggle task control" title="Task control">
+        <svg class="icon"><use href="#i-panel"/></svg>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <span class="chip status-chip" id="connection" title="Backend connection">
+        <span class="dot"></span><span id="connection-label">Connecting…</span>
+      </span>
+      <span class="chip" id="sim-chip" title="Simulation state">
+        <span class="dot" id="sim-dot"></span><span id="sim-label">Idle</span>
+      </span>
+      <span class="chip mono" id="gpu-chip" title="">GPU —</span>
+      <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">
+        <svg class="icon"><use href="#i-settings"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="stats-strip" aria-label="Simulation summary">
+    <div class="stat-cell"><small>State</small><strong id="sum-state">Idle</strong><span id="sum-detail">No active run</span></div>
+    <div class="stat-cell"><small>Episode</small><strong id="sum-episode">—</strong><span id="sum-task">—</span></div>
+    <div class="stat-cell"><small>Frame</small><strong id="sum-frame">—</strong><span id="sum-frame-detail">—</span></div>
+    <div class="stat-cell"><small>Elapsed</small><strong id="sum-elapsed">—</strong><span id="sum-elapsed-detail">—</span></div>
+    <div class="stat-cell"><small>Live FPS</small><strong id="sum-fps">—</strong><span id="sum-fps-detail">—</span></div>
+    <div class="stat-cell"><small>Cameras</small><strong id="sum-cameras">—</strong><span id="sum-camera-detail">—</span></div>
+  </section>
+
+  <div class="content">
+    <main class="workspace" id="workspace">
+      <div class="workspace-toolbar">
+        <div class="toolbar-left">
+          <span class="panel-title" id="workspace-title">Cameras &amp; Joints</span>
+          <span class="live-badge" id="live-badge" hidden><span class="dot"></span>Live</span>
+          <span class="muted small truncate" id="workspace-context">No active run</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn ghost sm" id="replay-exit" hidden>
+            <svg class="icon"><use href="#i-x"/></svg>Exit replay
+          </button>
+          <label class="inline-field" id="primary-field" for="primary-camera">
+            <span>Primary</span>
+            <select id="primary-camera" class="select xs"></select>
+          </label>
+          <div class="segmented" id="layout-modes" role="group" aria-label="Camera layout">
+            <button type="button" class="seg" data-mode="main" title="Single camera" aria-pressed="false"><svg class="icon"><use href="#i-camera"/></svg></button>
+            <button type="button" class="seg" data-mode="main-secondary" title="Main + secondary" aria-pressed="true"><svg class="icon"><use href="#i-layout-top"/></svg></button>
+            <button type="button" class="seg" data-mode="split" title="Split" aria-pressed="false"><svg class="icon"><use href="#i-columns"/></svg></button>
+            <button type="button" class="seg" data-mode="grid" title="Grid" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button>
+            <button type="button" class="seg" data-mode="pip" title="Picture in picture" aria-pressed="false"><svg class="icon"><use href="#i-pip"/></svg></button>
+          </div>
+          <button class="icon-btn" id="workspace-fullscreen" title="Fullscreen workspace" aria-label="Fullscreen workspace">
+            <svg class="icon"><use href="#i-maximize"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-body" id="workspace-body">
+        <div class="camera-area" id="camera-area"></div>
+
+        <section class="joint-panel" id="joint-panel" aria-label="Joint telemetry">
+          <header class="joint-head">
+            <div class="joint-title">
+              <span class="panel-title">Joint telemetry</span>
+              <span class="muted small" id="joint-meta">No samples</span>
+            </div>
+            <div class="joint-controls">
+              <label class="inline-field" for="joint-window">Window
+                <select id="joint-window" class="select xs" aria-label="Joint chart time window">
+                  <option value="10">10 s</option>
+                  <option value="30" selected>30 s</option>
+                  <option value="60">60 s</option>
+                  <option value="0">All</option>
+                </select>
+              </label>
+              <label class="inline-field"><input type="checkbox" id="joint-pause"> Pause</label>
+              <button type="button" class="btn ghost sm" id="joint-table">Table</button>
+              <button type="button" class="btn ghost sm" id="joint-csv">CSV</button>
+            </div>
+          </header>
+          <div class="joint-body" id="joint-body">
+            <div class="joint-legend" id="joint-legend"></div>
+            <div class="joint-charts" id="joint-charts"></div>
+            <div class="joint-empty" id="joint-empty">No joint samples yet — run a task or replay an episode with telemetry.</div>
+            <div class="joint-tooltip" id="joint-tooltip" hidden></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="replay-bar" id="replay-bar" hidden>
+        <button class="icon-btn" id="replay-play" title="Play / pause" aria-label="Play / pause"><svg class="icon"><use href="#i-play"/></svg></button>
+        <input type="range" id="replay-seek" min="0" max="1000" value="0" step="1" aria-label="Replay position">
+        <span class="mono small" id="replay-time">0:00 / 0:00</span>
+        <span class="muted small truncate" id="replay-label"></span>
+        <button class="btn ghost sm" id="replay-close">Close</button>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar" aria-label="Task control">
+      <div class="sidebar-head">
+        <span class="panel-title">Task Control</span>
+        <button class="icon-btn" id="sidebar-collapse" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg class="icon"><use href="#i-chevron-right"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-tabs" id="sidebar-tabs" role="tablist" aria-label="Task control sections">
+        <button type="button" class="sidebar-tab active" id="tab-task" role="tab" data-tab="task" aria-selected="true" aria-controls="panel-task" tabindex="0">
+          <svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>Task</span>
+        </button>
+        <button type="button" class="sidebar-tab" id="tab-config" role="tab" data-tab="config" aria-selected="false" aria-controls="panel-config" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Config</span>
+        </button>
+        <button type="button" class="sidebar-tab" id="tab-status" role="tab" data-tab="status" aria-selected="false" aria-controls="panel-status" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span>Status</span>
+        </button>
+        <button type="button" class="sidebar-tab" id="tab-logs" role="tab" data-tab="logs" aria-selected="false" aria-controls="panel-logs" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#i-square-terminal"/></svg><span>Logs</span>
+        </button>
+        <button type="button" class="sidebar-tab" id="tab-episodes" role="tab" data-tab="episodes" aria-selected="false" aria-controls="panel-episodes" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Episodes</span>
+        </button>
+      </div>
+
+      <div class="sidebar-content" id="sidebar-content">
+        <section class="tab-panel active" id="panel-task" role="tabpanel" aria-labelledby="tab-task" data-panel="task" tabindex="0">
+          <div class="tab-section">
+            <div class="section-head"><h3>Environment</h3><span class="badge subtle" id="env-source">auto prompt</span></div>
+            <div class="combobox" id="env-combo">
+              <button type="button" class="combo-trigger" id="env-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Environment">
+                <span id="env-value">Auto (theo prompt)</span>
+                <svg class="icon"><use href="#i-chevron-down"/></svg>
+              </button>
+              <div class="combo-popover" id="env-popover" hidden>
+                <div class="combo-search">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input id="env-search" placeholder="Search environments…" autocomplete="off" aria-label="Search environments">
+                </div>
+                <div class="combo-list" id="env-list" role="listbox"></div>
+              </div>
+            </div>
+
+            <label class="field-label" for="robot-select">Robot configuration</label>
+            <select id="robot-select" class="select"></select>
+          </div>
+
+          <div class="tab-section">
+            <div class="section-head"><h3>Task instruction</h3></div>
+            <textarea id="prompt-input" class="textarea" maxlength="500" rows="3" aria-label="Task instruction" placeholder="Describe what you want the robot to do…"></textarea>
+            <div class="resolved" id="resolved"><span class="muted">Nhập prompt hoặc chọn environment.</span></div>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+
+          <div class="tab-section">
+            <div class="section-head"><h3>Execution policy</h3></div>
+            <select id="policy-select" class="select" aria-label="Execution policy" title="Scripted Expert · CuRobo motion planning. Prompt chỉ chọn task/chế độ; chuyển động do expert scripted quyết định, không phải VLA inference.">
+              <option value="scripted">Scripted Expert</option>
+              <option value="smolvla" disabled>SmolVLA — chưa cấu hình</option>
+              <option value="replay" disabled>Replay — dùng lịch sử episode</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-config" role="tabpanel" aria-labelledby="tab-config" data-panel="config" tabindex="0" hidden>
+          <div class="tab-section">
+            <div class="section-head"><h3>Simulation</h3></div>
+            <div class="config-grid">
+              <div class="field">
+                <label class="field-label" for="seed-input">Seed</label>
+                <input id="seed-input" class="input" type="number" min="0" step="1" placeholder="Auto">
+              </div>
+              <div class="field">
+                <label class="field-label" for="episodes-input">Episodes</label>
+                <input id="episodes-input" class="input" type="number" min="1" max="10" step="1" value="1">
+              </div>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">Domain randomization</div>
+                <div class="hint">Random background, clutter and lighting</div>
+              </div>
+              <button class="switch" id="random-switch" role="switch" aria-checked="true" aria-label="Domain randomization"><span></span></button>
+            </div>
+          </div>
+
+          <div class="tab-section">
+            <div class="section-head"><h3>Recording</h3></div>
+            <div class="kv"><span>Output</span><code id="adv-output">data/prompt_lab/&lt;run-id&gt;</code></div>
+            <div class="kv"><span>Cameras</span><span id="adv-cameras">Head + wrist (theo task)</span></div>
+            <div class="kv"><span>Video</span><span>30 fps · H.264</span></div>
+            <div class="kv"><span>Joint telemetry</span><span>Tự động · ~12 Hz</span></div>
+          </div>
+
+          <div class="tab-section">
+            <details class="advanced" id="advanced">
+              <summary><span>Advanced settings</span><svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+              <div class="advanced-body">
+                <div class="kv"><span>Planner</span><span>CuRobo + MPlib</span></div>
+                <div class="kv"><span>Max runtime</span><span id="adv-timeout">15 phút</span></div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" data-panel="status" tabindex="0" hidden>
+          <div class="tab-section status-section" id="status-section">
+            <div class="section-head"><h3>Task status</h3><span class="badge state" id="status-badge">Idle</span></div>
+            <div class="progress" id="st-progress" hidden><div class="progress-bar" id="st-progress-bar"></div></div>
+            <div class="status-grid">
+              <div class="kv"><span>Task</span><b id="st-task">—</b></div>
+              <div class="kv"><span>Robot</span><b id="st-robot">—</b></div>
+              <div class="kv"><span>Episode</span><b id="st-episode">—</b></div>
+              <div class="kv"><span>Frame</span><b id="st-frame">—</b></div>
+              <div class="kv"><span>Elapsed</span><b id="st-elapsed">—</b></div>
+              <div class="kv"><span>Live FPS</span><b id="st-fps">—</b></div>
+              <div class="kv"><span>Cameras</span><b id="st-cameras">—</b></div>
+              <div class="kv"><span>Recording</span><b id="st-recording">No</b></div>
+              <div class="kv"><span>Result</span><b id="st-result">—</b></div>
+            </div>
+            <p class="status-message" id="st-message">Chưa có phiên chạy.</p>
+            <p class="status-error" id="st-error" hidden></p>
+          </div>
+        </section>
+
+        <section class="tab-panel logs-panel" id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" data-panel="logs" tabindex="0" hidden>
+          <div class="log-toolbar">
+            <select id="log-level" class="select xs" title="Filter log level" aria-label="Filter log level">
+              <option value="all">All</option>
+              <option value="info">Info</option>
+              <option value="warn">Warning</option>
+              <option value="error">Error</option>
+            </select>
+            <div class="log-toolbar-actions">
+              <button type="button" class="icon-btn sm active" id="log-autoscroll" aria-pressed="true" title="Auto-scroll on" aria-label="Auto-scroll"><svg class="icon"><use href="#i-arrow-down"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-pause" aria-pressed="false" title="Pause log display" aria-label="Pause log display"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-copy" title="Copy log" aria-label="Copy log"><svg class="icon"><use href="#i-copy"/></svg></button>
+              <button type="button" class="icon-btn sm" id="log-clear" title="Clear log" aria-label="Clear log"><svg class="icon"><use href="#i-x"/></svg></button>
+            </div>
+          </div>
+          <div class="log-body mono" id="log-body"><div class="log-empty">No log output yet.</div></div>
+        </section>
+
+        <section class="tab-panel episodes-panel" id="panel-episodes" role="tabpanel" aria-labelledby="tab-episodes" data-panel="episodes" tabindex="0" hidden>
+          <div class="episodes-head">
+            <div class="episodes-toolbar">
+              <div class="search-box">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="history-search" placeholder="Search episodes…" aria-label="Search episodes">
+              </div>
+              <span class="muted small" id="history-count">0 episodes</span>
+            </div>
+            <div class="episodes-filters">
+              <select id="history-task" class="select xs" aria-label="Filter by task"><option value="">All tasks</option></select>
+              <select id="history-config" class="select xs" aria-label="Filter by robot">
+                <option value="">All robots</option>
+                <option value="single">Single arm</option>
+                <option value="dual">Dual arm</option>
+              </select>
+              <select id="history-sort" class="select xs" aria-label="Sort episodes">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </div>
+          </div>
+          <div class="history-body" id="history-body">
+            <div class="history-empty">Loading episodes…</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="footer-status" id="footer-status"><span class="dot"></span><span id="footer-status-text">Ready</span></div>
+        <button class="btn primary block" id="run-btn" disabled>Run Task</button>
+        <div class="footer-actions">
+          <button class="btn outline" id="reset-btn" title="Reset form and workspace (does not affect a running simulator)">Reset</button>
+          <button class="btn danger-outline" id="cancel-btn" disabled>Cancel</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog class="dialog" id="settings-dialog">
+  <form method="dialog">
+    <header class="dialog-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" value="close" aria-label="Close settings"><svg class="icon"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body">
+      <div class="kv"><span>Data root</span><code id="set-data-root">—</code></div>
+      <div class="kv"><span>RoboTwin repo</span><code id="set-repo">—</code></div>
+      <div class="kv"><span>GPU minimum free</span><span id="set-gpu-min">—</span></div>
+      <div class="kv"><span>Execution policy</span><span>Scripted Expert (CuRobo)</span></div>
+      <div class="kv"><span>Service</span><code>systemctl --user status robotwin-video-web</code></div>
+      <p class="hint">SmolVLA chưa được cấu hình cho Panthera. Replay dùng các episode trong lịch sử, không phải policy học.</p>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog joint-dialog" id="joint-dialog">
+  <form method="dialog">
+    <header class="dialog-head">
+      <h2>Joint telemetry table</h2>
+      <button class="icon-btn" value="close" aria-label="Close joint table"><svg class="icon"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body joint-table-body">
+      <div class="joint-table-wrap" id="joint-table-wrap"></div>
+      <p class="hint">Hiển thị 300 mẫu gần nhất theo thời gian; tải CSV để lấy toàn bộ.</p>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><div class="noscript">RoboTwin Studio cần JavaScript để điều khiển mô phỏng.</div></noscript>
+<script src="/static/app.js"></script>
+</body>
+</html>

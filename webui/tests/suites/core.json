@@ -1,0 +1,98 @@
+{
+  "name": "core",
+  "description": "RoboTwin Studio core simulation suite: single-arm pick/place, right-side placement, articulated object, and dual-arm collection.",
+  "defaults": {
+    "episodes": 1,
+    "randomize": true,
+    "timeout_s": 900,
+    "poll_s": 2
+  },
+  "resolution_cases": [
+    {
+      "prompt": "gắp chai thuốc đặt lên tấm lót",
+      "expected_task": "move_pillbottle_pad",
+      "expected_config": "move_pillbottle_pad_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "move pill bottle to pad",
+      "expected_task": "move_pillbottle_pad",
+      "expected_config": "move_pillbottle_pad_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "chuyển vật sang bên phải",
+      "expected_task": "place_a2b_right",
+      "expected_config": "place_a2b_right_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "place a to b right",
+      "expected_task": "place_a2b_right",
+      "expected_config": "place_a2b_right_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "mở lò vi sóng",
+      "expected_task": "open_microwave",
+      "expected_config": "open_microwave_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "open microwave",
+      "expected_task": "open_microwave",
+      "expected_config": "open_microwave_panthera_single",
+      "expected_arm": "single"
+    },
+    {
+      "prompt": "nhặt hai chai",
+      "expected_task": "pick_dual_bottles",
+      "expected_config": "pick_dual_bottles_panthera",
+      "expected_arm": "dual"
+    },
+    {
+      "prompt": "pick two bottles",
+      "expected_task": "pick_dual_bottles",
+      "expected_config": "pick_dual_bottles_panthera",
+      "expected_arm": "dual"
+    }
+  ],
+  "cases": [
+    {
+      "id": "move_pillbottle_pad",
+      "prompt": "gắp chai thuốc đặt lên tấm lót",
+      "expected_task": "move_pillbottle_pad",
+      "expected_config": "move_pillbottle_pad_panthera_single",
+      "expected_arm": "single",
+      "expected_cameras": ["head", "wrist"],
+      "timeout_s": 600
+    },
+    {
+      "id": "place_a2b_right",
+      "prompt": "chuyển vật sang bên phải",
+      "expected_task": "place_a2b_right",
+      "expected_config": "place_a2b_right_panthera_single",
+      "expected_arm": "single",
+      "expected_cameras": ["head", "wrist"],
+      "timeout_s": 900
+    },
+    {
+      "id": "open_microwave",
+      "prompt": "mở lò vi sóng",
+      "expected_task": "open_microwave",
+      "expected_config": "open_microwave_panthera_single",
+      "expected_arm": "single",
+      "expected_cameras": ["head", "wrist"],
+      "timeout_s": 900
+    },
+    {
+      "id": "pick_dual_bottles",
+      "prompt": "nhặt hai chai",
+      "expected_task": "pick_dual_bottles",
+      "expected_config": "pick_dual_bottles_panthera",
+      "expected_arm": "dual",
+      "expected_cameras": ["head", "left_wrist", "right_wrist"],
+      "timeout_s": 900
+    }
+  ]
+}

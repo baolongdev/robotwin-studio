@@ -354,6 +354,18 @@ python policy/data_convert.py --policy <act|pi0|pi05|go1|rdt|tinyvla|dexvla|dp|d
 - 当前只对已列出的 Panthera 任务做过真实验证，不能据此推断所有 RoboTwin 任务都支持单臂，例如一些双臂协调的任务便没有加入单臂采集的配置。
 - 本仓库不包含 Panthera 真机 SDK、真机控制或 sim-to-real 安全保证。
 
+## RoboTwin Studio Web UI
+
+Thư mục [`webui/`](webui/README.md) chứa RoboTwin Studio — web app dùng để:
+
+- xem camera live/replay (head, wrist, left/right wrist) và joint telemetry;
+- nhập prompt tiếng Việt/Anh để chạy expert scripted của RoboTwin;
+- theo dõi trạng thái, log, episode history và tải video;
+- chạy bộ test simulation core (`webui/tests/`).
+
+Web UI dùng `collect_data.py --start-seed` để điều khiển seed search cho từng
+lượt chạy. Xem hướng dẫn cài đặt và chạy trong [`webui/README.md`](webui/README.md).
+
 ## License
 
 除另有说明外，仓库外层新增文件由 HighTorque Robotics 按 [MIT License](LICENSE) 发布。`RoboTwin/` 目录保留 RoboTwin 原有许可证、版权声明及第三方组件许可证；其上游 README、论文和 BibTeX 引用见 [`RoboTwin/docs/ROBOTWIN_UPSTREAM_README.md`](RoboTwin/docs/ROBOTWIN_UPSTREAM_README.md)。
