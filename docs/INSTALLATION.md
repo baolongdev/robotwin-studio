@@ -188,7 +188,7 @@ test -f assets/embodiments/panthera-6dof/curobo.yml
 test -d assets/embodiments/panthera-6dof/meshes
 ```
 
-## 5. Chạy thử simulator
+## 5. Kiểm chứng simulator
 
 ### 5.1. Thu thập một episode
 
@@ -221,7 +221,7 @@ python script/replay_data.py \
 
 Giữ HDF5, `_traj_data/episodeN.pkl` và `seed.txt` cùng episode khi phát lại.
 
-## 6. Chạy RoboTwin Studio WebUI
+## 6. Khởi động RoboTwin Studio WebUI
 
 Từ thư mục gốc repository:
 
@@ -247,7 +247,7 @@ python3 server.py --host 127.0.0.1 --port 8800
 
 Server dùng Python stdlib; không cần cài thêm web framework.
 
-### 6.1. Ghi dữ liệu bằng script
+### 6.1. Thu thập dữ liệu bằng script
 
 Từ thư mục `webui/`:
 
@@ -257,7 +257,7 @@ ROBOTWIN_ENV_DIR="${ROBOTWIN_ENV_DIR:-$HOME/.conda/envs/RoboTwin}" \
 ./record.sh --task move_pillbottle_pad --episodes 1
 ```
 
-## 7. Kiểm thử
+## 7. Phương pháp kiểm thử
 
 Từ thư mục `webui/`:
 

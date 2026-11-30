@@ -8,9 +8,9 @@ dùng HTML/CSS/JavaScript thuần; backend Python chỉ dùng thư viện chuẩ
 “Thiết kế hệ thống điều khiển phân tầng đa phương thức cho cánh tay robot 6 bậc
 tự do dựa trên thị giác và ngôn ngữ”.
 
-> **Phạm vi hiện tại:** giao diện sử dụng ánh xạ câu lệnh theo từ khóa,
-> Scripted Expert của RoboTwin và CuRobo/MPlib. Các thành phần VLA/SmolVLA và
-> policy học được trình bày trong hướng phát triển.
+> **Phạm vi hiện tại:** giao diện sử dụng ánh xạ câu lệnh theo từ khóa, chính
+> sách chuyên gia theo kịch bản của RoboTwin và CuRobo/MPlib. Các thành phần
+> Vision–Language–Action và chính sách học được trình bày trong hướng phát triển.
 
 ## 1. Giao diện
 
@@ -28,7 +28,7 @@ Bố cục gồm:
   `Camera cổ tay phải` cho hai tay.
 - Task hai tay hiển thị đủ 3 tile camera ngay từ giai đoạn khởi động; camera
   chưa có khung hình hiển thị “Đang chờ khung hình…”.
-- Khi job kết thúc, tile chuyển sang ảnh cuối (JPEG) và trạng thái “Đã kết thúc”,
+- Khi lượt thực thi kết thúc, tile chuyển sang ảnh cuối (JPEG) và trạng thái “Đã kết thúc”,
   không để box trống.
 - Nút trên mỗi tile: chụp ảnh và toàn màn hình.
 - Bố cục camera: một camera, chính + phụ, chia đôi, dạng lưới, hình trong hình.
@@ -42,7 +42,7 @@ Bố cục gồm:
 - Tooltip/crosshair khi rê chuột; dữ liệu lấy từ joint telemetry của simulator.
 - Nguồn hiển thị: `Trực tiếp`, `Đã ghi`, `Phát lại`, `Bản ghi gần nhất`.
 
-### 1.3. Năm tab Task Control
+### 1.3. Năm tab điều khiển tác vụ
 
 | Tab | Nội dung |
 | --- | --- |
@@ -55,7 +55,7 @@ Bố cục gồm:
 Footer cố định gồm trạng thái, **Thực thi**, **Đặt lại**, **Dừng**. Trạng thái
 được backend trả về thật; không tạo trạng thái giả trên giao diện.
 
-## 2. Điều khiển bằng câu lệnh
+## 2. Điều phối tác vụ từ câu lệnh ngôn ngữ tự nhiên
 
 Ô **Câu lệnh điều khiển** nhận tiếng Việt hoặc tiếng Anh. Backend chuẩn hóa
 dấu, so khớp từ khóa với một trong 50 tác vụ RoboTwin rồi chọn cấu hình
@@ -75,8 +75,8 @@ Phạm vi điều khiển bằng câu lệnh:
 
 - Ánh xạ câu lệnh tới một trong 50 tác vụ có sẵn; lớp này không phải VLA và
   không hiểu điều kiện không gian tự do như “đặt lệch sang bên phải tấm lót”.
-- Chuyển động do Scripted Expert của tác vụ quyết định; cùng một tác vụ dùng
-  cùng logic expert.
+- Chuyển động do chính sách chuyên gia theo kịch bản của tác vụ quyết định;
+  cùng một tác vụ dùng cùng logic expert.
 - Hành vi mới cần task/expert variant hoặc policy huấn luyện; chỉ đổi câu lệnh
   không tạo ra hành vi mới.
 - SmolVLA và Phát lại trong ô Phương thức điều khiển chưa được cấu hình làm
@@ -132,7 +132,7 @@ curl -s -X POST http://127.0.0.1:8800/api/job/<id>/cancel
 
 `POST /api/prompt` còn nhận `task` (chọn tác vụ cụ thể), `arm`
 (`single`/`dual`), `episodes` (1–10), `randomize` (bool) và `seed` (seed bắt đầu).
-Bỏ `seed` để collector tự tìm seed. Mỗi lúc chỉ chạy một job.
+Bỏ `seed` để collector tự tìm seed. Mỗi thời điểm chỉ thực thi một lượt.
 
 ## 5. Dữ liệu và bản ghi
 
@@ -156,7 +156,7 @@ RoboTwin/data/prompt_lab/<run-id>/
 Dữ liệu trực tiếp trong lúc chạy nằm ở `.live/<job-id>/`. Không sửa thủ công
 các file này; giao diện chỉ đọc và phục vụ chúng.
 
-## 6. Chạy nhanh
+## 6. Thiết lập và vận hành
 
 Yêu cầu môi trường RoboTwin, GPU và asset đã được cài đặt. Hướng dẫn đầy đủ ở
 [`../docs/INSTALLATION.md`](../docs/INSTALLATION.md).
@@ -182,7 +182,7 @@ ROBOTWIN_ENV_DIR="${ROBOTWIN_ENV_DIR:-$HOME/.conda/envs/RoboTwin}" \
 ./record.sh --task move_pillbottle_pad --episodes 1
 ```
 
-## 7. Kiểm thử
+## 7. Phương pháp kiểm thử
 
 Bộ test nằm trong `tests/` và chạy simulation thật qua API. Từ thư mục gốc repository:
 
@@ -197,9 +197,9 @@ python3 tests/run_sim_tests.py --suite core --resolve-only
 python3 tests/run_sim_tests.py --suite core
 ```
 
-Mỗi case kiểm tra: ánh xạ prompt, job `done`, task/config/arm, video, HDF5,
-instruction, `joint_samples.jsonl` và episode xuất hiện trong `/api/episodes`
-với kết quả `success`. Report ghi tại `tests/reports/`.
+Mỗi trường hợp kiểm tra: ánh xạ câu lệnh, trạng thái `done`, task/config/arm,
+video, HDF5, instruction, `joint_samples.jsonl` và episode xuất hiện trong
+`/api/episodes` với kết quả `success`. Report ghi tại `tests/reports/`.
 
 Lần chạy ngày 2026-11-30: 8/8 kiểm tra ánh xạ, 4/4 case core đạt. Đây là
 **smoke/regression test**, không phải tỷ lệ thành công tổng quát cho 50 tác vụ.
@@ -208,14 +208,15 @@ Chi tiết: [`tests/README.md`](tests/README.md).
 
 ## 8. Giới hạn kỹ thuật
 
-- Chỉ một job tại một thời điểm; GPU cần tối thiểu 4096 MiB VRAM trống.
-- Scripted Expert/CuRobo là baseline; policy VLA huấn luyện thuộc hướng phát
-  triển.
+- Chỉ một lượt thực thi tại một thời điểm; GPU cần tối thiểu 4096 MiB VRAM
+  trống.
+- Chính sách chuyên gia theo kịch bản/CuRobo là baseline; chính sách VLA huấn
+  luyện thuộc hướng phát triển.
 - Camera dùng để giám sát và lưu dữ liệu, chưa tham gia vào learned policy.
 - Dual-arm là khả năng mở rộng của nền tảng; phạm vi chính của Đồ án 1 là một tay.
 - Prompt chỉ ánh xạ tới 50 tác vụ có sẵn, không hiểu câu lệnh ngoài danh mục.
-- Một số tác vụ hoặc seed có thể cần nhiều lần thử; giới hạn thời gian mỗi job
-  là 15 phút (tăng theo số episode).
+- Một số tác vụ hoặc seed có thể cần nhiều lần thử; giới hạn thời gian mỗi lượt
+  thực thi là 15 phút (tăng theo số episode).
 
 ## 9. Ghi công và giấy phép
 
